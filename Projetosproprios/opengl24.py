@@ -17,7 +17,6 @@ import random
 # biblioteca para trabalhar com listas
 import LibraryVectorNatan as lvn
 # biblioteca para manipulação do terminal
-import sys
 import os
 # biblioteca para tempo
 import time
@@ -38,15 +37,19 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
 
         inicio = len(vertices)
         cor = corP[c]
-        for i in range(coluna + 1):
+        for i in range(coluna+1):
             phi = math.pi * i / coluna
 
             for j in range(linha + 1):
                 theta = 2 * math.pi * j / linha
+                seno_phi = math.sin(phi)
+                cosseno_phi = math.cos(phi)
+                cosseno_theta = math.cos(theta)
+                seno_theta = math.sin(theta)
 
-                x2 = raio * math.sin(phi) * math.cos(theta)
-                y2 = raio * math.cos(phi)
-                z2 = round(raio * math.sin(phi) * math.sin(theta),3)
+                x2 = raio * seno_phi * cosseno_theta
+                y2 = raio * cosseno_phi
+                z2 = round(raio * seno_phi * math.sin(theta),3)
                 x_m = 0
                 y_m = 0
                 z_m = 0
@@ -205,6 +208,11 @@ quadrante_atual = camera_posicao / pyrr.Vector3([medida_chunk,medida_chunk,medid
 quadrante_atual = [int(quadrante_atual[0]),int(quadrante_atual[1]),int(quadrante_atual[2])]
 combustivel = 100
 combustivel_maximo = 100
+creditos = 100
+# trata de cargas, em toneladas
+produtos_quantidade= {"comida":0,"minérios":0}
+carga_atual = produtos_quantidade["comida"]+ produtos_quantidade["minérios"]
+carga_maxima = 5
 # mapa para facilitar localização no espaço
 visualizador_espacial = [[' ',' ',' ',' ',' ',' ',' ',' ',' ',' '],
                 [' ',' ',' ',' ',' ',' ',' ',' ',' ',' '],
@@ -282,19 +290,55 @@ def cria_sistema(pos):
     return {'planetas':[planeta_pos, planeta_raio, planeta_cor, ativ_aneis,cor_aneis,angulo_aneis,planeta_nome],'estrela':[[pos],
             [raio_e],[[.75+random.uniform(0.12,0.25),.5+random.uniform(0.12,0.20),0]]],
             'satelites':[satelite_pos,satelite_raios,satelite_cor]}
+#################################################################################################
+def cria_precos(pos_p):
+    global quadrante_atual
+    random.seed(pos_p[0]+pos_p[1]+pos_p[2])
+    precos_compra =[]
+    produtos = ['comida','minérios']
+    precos_produtos = [[15,20],[45,75]]
+    for pos0,c in enumerate(produtos):
+        precos_compra.append([c,random.randint(precos_produtos[pos0][0],precos_produtos[pos0][1])])
+    random.seed(quadrante_atual[0] + quadrante_atual[1] + quadrante_atual[2])
+    return precos_compra
 # função para comércio
 def comercio(ind_p):
-    global combustivel,combustivel_maximo
+    global combustivel,combustivel_maximo,creditos,produtos_quantidade,carga_atual
+    # preço dos produtos
+    preco_compra = cria_precos(posP[ind_p])
     # limpa terminal
     os.system('cls')
     print('\033[0;1;45mAcoplação ao hangar feita com sucesso\033[m')
     abastece = str(input('\033[0;1;43mDeseja abastecer seu combustível?(s/n): \033[m')).upper()
     if abastece == 'S':
-        combustivel = combustivel_maximo
+        if creditos >= 5:
+            combustivel = combustivel_maximo
+            creditos -= 5
     massa_planeta = 3. * (4.1887902047 * (raiosP[ind_p]) ** 3)
     print(f'\033[0;1;44mMassa do planeta: {massa_planeta:.1f}\033[m')
-    print(f'\033[0;1;42mO nome do planeta é:{nomeP[ind_p]}')
-    time.sleep(3.0)
+    print(f'\033[0;1;42mNome do planeta:{nomeP[ind_p]}\033[m')
+    # limpa terminal
+    os.system('cls')
+    print('\033[0;1;43mPreço dos produtos\033[m')
+    for pos0,v in enumerate(preco_compra):
+        print(f'\033[0;1;45mLote:{pos0+1};Produto:{v[0]};Preço compra:{v[1]}\033[m')
+    # compra de produtos
+    lote_desejado = int(input('Qual o lote do produto que deseja comprar(999 se não deseja comprar): '))
+    if lote_desejado != 999 and lote_desejado < len(preco_compra):
+        quantidade_produto = int(input('Qual a quantidade do produto em toneladas: '))
+        produtos_quantidade_teste = produtos_quantidade.copy()
+        produtos_quantidade_teste[preco_compra[lote_desejado-1][0]] = quantidade_produto
+        carga_atual_teste = produtos_quantidade_teste["comida"]+ produtos_quantidade_teste["minérios"]
+        valor_creditos = quantidade_produto*preco_compra[lote_desejado-1][1]
+        if carga_atual_teste <= carga_maxima and valor_creditos <= creditos:
+            creditos -= valor_creditos
+            produtos_quantidade = produtos_quantidade_teste
+            carga_atual = carga_atual_teste
+
+    time.sleep(6.0)
+    os.system('cls')
+    interface_terminal_nave()
+################################################################################################
 # gravidade(aplica a gravidade)
 def gravidade(pos, raio):
     global peso_nave, camera_posicao, velocidade_nave, constante_grav
@@ -366,9 +410,13 @@ def key_callback(window, key, scancode, action, mods):
     elif key == glfw.KEY_R and action == 1:
         if round(velocidade_nave,2) < max_velocidade:
             velocidade_nave += 10.0
+        os.system('cls')
+        interface_terminal_nave()
     elif key == glfw.KEY_T and action == 1:
         if round(velocidade_nave,2) > 0.00:
             velocidade_nave -= 10.00
+        os.system('cls')
+        interface_terminal_nave()
     elif key == glfw.KEY_Z:
         angulo_z += 1.75
     elif key == glfw.KEY_X:
@@ -712,7 +760,7 @@ def gera_dados(pos_estrela):
                                   len(planetas_dados[0]), lvn.preenche_vetor(2, 3), angAnel)
     estrelas_dados = cria_esfera(raiosE, posE, len(posE), [], corE, lvn.preenche_vetor(False, 1),
                                  len(planetas_dados[0] + satelites_dados[0]), lvn.preenche_vetor(3, 3), angAnel)
-    estrelas_dados_brilho = cria_esfera([raiosE[0]+1000],posE,len(posE),[],corE,lvn.preenche_vetor(False,1),len(planetas_dados[0]+satelites_dados[0]+
+    estrelas_dados_brilho = cria_esfera([raiosE[0]+1500],posE,len(posE),[],corE,lvn.preenche_vetor(False,1),len(planetas_dados[0]+satelites_dados[0]+
                                         estrelas_dados[0]),lvn.preenche_vetor(4,3),angAnel)
 
     dados = [planetas_dados[0] + satelites_dados[0] + estrelas_dados[0] + estrelas_dados_brilho[0],
@@ -727,38 +775,16 @@ def gera_dados(pos_estrela):
     return [vertices,faces,quantidade_vertices,quantidade_faces,posP,raiosP,nomeP,posE, raiosE,posSN,raiosSN]
 # função para interface de terminal da nave
 def interface_terminal_nave():
-    global velocidade_nave,combustivel
+    global velocidade_nave,combustivel,carga_atual,carga_maxima,creditos,produtos_quantidade
     print('\033[35;1;44m--- CONSOLE DA NAVE ---\033[m')
-    print(f'    \033[33;1;43mvelocidade:{abs(velocidade_nave):.2f}\033[m')
-    print(f'   \033[35;1;45mcombustivel:{combustivel:.1f}\033[m')
-# função para funcionamento do visualizador
-def carrega_dados_visualizador(pos_astros,caractere,ad):
-    global medida_chunk,visualizador_espacial,camera_posicao,quadrante_atual
-    for c in pos_astros:
-        resul = []
-        if ad == 0:
-            resul = lvn.subtrai_vetores(lvn.multiplica_vetores(lvn.divide_vetores([c[0],c[1],c[2]],[medida_chunk,medida_chunk,medida_chunk]),[10,10,10]),
-                                        quadrante_atual)
-        if ad == 1:
-            resul = lvn.soma_vetores(lvn.multiplica_vetores(lvn.divide_vetores([c[0],c[1],c[2]],[medida_chunk,medida_chunk,medida_chunk]),[10,10,10]),[5,5,5])
-        if abs(resul[0]) < 10 and abs(resul[2]) < 10:
-            visualizador_espacial[int(resul[0])][int(resul[2])] = caractere
-    pos_nave = lvn.multiplica_vetores(lvn.divide_vetores([camera_posicao[0]*-1,camera_posicao[1],camera_posicao[2]*-1],[medida_chunk,medida_chunk,medida_chunk]),[10,10,10])
-    if int(pos_nave[0])+5 < 10 and int(pos_nave[2])+5< 10 and int(pos_nave[0])+5 > 0 and int(pos_nave[2])+5 > 0:
-        visualizador_espacial[int(pos_nave[0])+5][int(pos_nave[2])+5] = '\033[0;1;43m^\033[m'
-# função para desenhar o visualizador espacial
-def desenha_visualizador_espacial():
-    global visualizador_espacial
-    print('|| '*7)
-    for pos0,c in enumerate(visualizador_espacial):
-        for pos1,v in enumerate(c):
-            print(v,end='\033[0;1;42m \033[m')
-            visualizador_espacial[pos0][pos1] = '\033[0;1;42m \033[m'
-        print('||')
+    print(f'    \033[32;1;43mvelocidade:{abs(velocidade_nave):.2f}\033[m')
+    print(f'   \033[34;1;45mcombustivel:{combustivel:.1f}\033[m')
+    print(f'    \033[33;1;42mcréditos: {creditos}\033[m')
+    print(f'      \033[36;1;47mcarga: {carga_atual}/{carga_maxima}\033[m')
 # função central
 def main():
     global mov, camera_posicao,propulsor,combustivel,quadrante_atual,medida_chunk,vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, posE, raiosE\
-        , posSN, raiosSN,nomeP
+        , posSN, raiosSN,nomeP,carga_atual
 
     pos_estrela = lvn.soma_vetores([0, 0, -175_000],
                                    lvn.multiplica_vetores(quadrante_atual, [medida_chunk, medida_chunk, medida_chunk]))
@@ -778,6 +804,8 @@ def main():
     glfw.swap_interval(1)
     # utiliza a função inicial
     init(vertices,faces)
+
+    interface_terminal_nave()
     # loop para renderização
     while not glfw.window_should_close(window):
         # carrega localização no chunk
@@ -786,6 +814,8 @@ def main():
         gravidade(posP, raiosP)
         gravidade(posE, raiosE)
         gravidade(posSN,raiosSN)
+        # trata a carga
+        carga_atual = produtos_quantidade["comida"] + produtos_quantidade["minérios"]
         # colisão
         if colisaoM(camera_posicao, posP, raiosP,True) == False:
             break
@@ -808,14 +838,7 @@ def main():
         # configurações
         glfw.poll_events()
         glfw.swap_buffers(window)
-        # limpa terminal
-        sys.stdout.write('\033[H')
-        sys.stdout.flush()
-        # some o cursor de digitação
-        sys.stdout.write("\033[?25l")
-        sys.stdout.flush()
-        #
-        interface_terminal_nave()
+
         quadrante_novo = camera_posicao / pyrr.Vector3([medida_chunk, medida_chunk, medida_chunk])
         quadrante_novo = [int(quadrante_novo[0]),int(quadrante_novo[1]),int(quadrante_novo[2])]
         if quadrante_novo != [int(quadrante_atual[0]),int(quadrante_atual[1]),int(quadrante_atual[2])]:
@@ -824,8 +847,6 @@ def main():
             random.seed(quadrante_atual[0] + quadrante_atual[1] + quadrante_atual[2])
             # utiliza a função inicial
             init(vertices, faces)
-        carrega_dados_visualizador(posP,'\033[0;1;45mO\033[m',0)
-        desenha_visualizador_espacial()
     # termina janela
     glfw.terminate()
 
