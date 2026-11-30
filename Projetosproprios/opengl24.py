@@ -67,12 +67,29 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
                 # fórmula acima minha
                 # fórmula que encontrei abaixo
                 normal = lvn.multiplica_vetores([x2,y2,z2],[tamanhoInv,tamanhoInv,tamanhoInv])
-                vertices.append([x2, y2, z2,
-                                 cor[0] + x_m*.75,
-                                 cor[1] + y_m*.75,
-                                 cor[2] + z_m*.75,
-                                 normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
-                                 pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
+                if tipo[0] == 1:
+                    if (x2 **2) + (y2 **2) + (z2**2) > raio**2:
+                        vertices.append([x2, y2, z2,
+                                         cor[0] + x_m*.75,
+                                         cor[1] + y_m*.75,
+                                         cor[2] + z_m*.75,
+                                         normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
+                                         pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
+                    else:
+                        vertices.append([x2, y2, z2,
+                                         cor[0] + x_m * .75,
+                                         cor[1] + y_m * 2.75,
+                                         cor[2] + z_m * 1.75,
+                                         normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
+                                         pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
+                #
+                else:
+                    vertices.append([x2, y2, z2,
+                                     cor[0] + x_m * .75,
+                                     cor[1] + y_m * .75,
+                                     cor[2] + z_m * .75,
+                                     normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
+                                     pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
                 # vertices.append([x2, y2, z2,
                 #                  0,
                 #                  0.75 + y_m,
@@ -118,32 +135,33 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
             for i in range(0, 50):
                 ang = 0 + (i / float(50 - 1) * (360 - 0))
                 rad = math.radians(ang)
+                cosseno_rad = math.cos(rad)
 
                 raio_externo = raio * 1.25 * 2.25 * tamanho_anel
                 raio_interno = raio_externo * 1.25
 
-                x2 = raio_externo * math.cos(rad)
+                x2 = raio_externo * cosseno_rad
                 z2 = round(raio_externo * math.sin(rad),2)
                 y2 = 0
                 # inclinação
                 if angulo != 0:
-                    y2 = (raio_externo * 1.5) * math.cos(rad) / angulo
+                    y2 = (raio_externo * 1.5) * cosseno_rad / angulo
                 else:
-                    y2 = (raio_externo * 1.5) * math.cos(rad) / 2
+                    y2 = (raio_externo * 1.5) * cosseno_rad / 2
                 vertices.append([x2, y2, z2,
                                  cor[0]/2, cor[1]/2, cor[2]/2,
                                  0, 0, 1,
                                  centro[0], centro[1], centro[2],
                                  tipo[0], tipo[1], tipo[2]])
 
-                x2 = raio_interno * math.cos(rad)
+                x2 = raio_interno * cosseno_rad
                 z2 = raio_interno * math.sin(rad)
                 y2 = 0
                 # inclinação
                 if angulo != 0:
-                    y2 = (raio_interno * 1.5) * math.cos(rad) / angulo
+                    y2 = (raio_interno * 1.5) * cosseno_rad / angulo
                 else:
-                    y2 = (raio_interno * 1.5) * math.cos(rad) / 2
+                    y2 = (raio_interno * 1.5) * cosseno_rad / 2
                 vertices.append([x2, y2, z2,
                                  cor[0], cor[1], cor[2],
                                  0, 0, 1,
@@ -195,7 +213,7 @@ angulo_z = 0
 # chunks
 medida_chunk = 350000
 # nave
-camera_posicao = pyrr.Vector3([0.0, 0.0,9.0])
+camera_posicao = pyrr.Vector3([0.0, 0.0,175_000+350000])
 camera_cima = pyrr.Vector3([0.0, 1.0, 0.0])
 velocidade_nave = 0.
 max_velocidade = 100.0
@@ -205,7 +223,7 @@ yaw = -90
 mov = False
 propulsor = -1
 quadrante_atual = camera_posicao / pyrr.Vector3([medida_chunk,medida_chunk,medida_chunk])
-quadrante_atual = [int(quadrante_atual[0]),int(quadrante_atual[1]),int(quadrante_atual[2])]
+quadrante_atual = [int(round(quadrante_atual[0])),int(round(quadrante_atual[1])),int(round(quadrante_atual[2]))]
 combustivel = 100
 combustivel_maximo = 100
 creditos = 100
@@ -258,7 +276,7 @@ def cria_sistema(pos):
         cor_p = [random.uniform(0.0,1.0),random.uniform(0.0,1.0),random.uniform(0.0,1.0)]
         # anéis
         ativ_a = random.choice([True,False])
-        cor_a = [random.uniform(0.0,1.0),random.uniform(0.0,1.0),random.uniform(0.0,1.0)]
+        cor_a = [0.0,random.uniform(0.0,1.0),random.uniform(0.0,1.0)]
         angulo = random.randint(1,10)-c
         # satélites naturais
         ativ_sate = random.choice([True, False])
@@ -296,9 +314,15 @@ def cria_precos(pos_p):
     random.seed(pos_p[0]+pos_p[1]+pos_p[2])
     precos_compra =[]
     produtos = ['comida','minérios']
-    precos_produtos = [[15,20],[45,75]]
+    precos_produtos_compras = [random.randint(15,20),random.randint(45,75)]
+    precos_produtos_vendas = []
+    #
+    for v in range(len(precos_produtos_compras)):
+        precos_produtos_vendas.append(random.randint(precos_produtos_compras[v]-int(precos_produtos_compras[v]/2),precos_produtos_compras[v]))
+    #
+    quantidade_produtos = [random.randint(1,5),random.randint(2,8)]
     for pos0,c in enumerate(produtos):
-        precos_compra.append([c,random.randint(precos_produtos[pos0][0],precos_produtos[pos0][1])])
+        precos_compra.append([c,precos_produtos_compras[pos0],quantidade_produtos[pos0],precos_produtos_vendas[pos0]])
     random.seed(quadrante_atual[0] + quadrante_atual[1] + quadrante_atual[2])
     return precos_compra
 # função para comércio
@@ -316,25 +340,54 @@ def comercio(ind_p):
             creditos -= 5
     massa_planeta = 3. * (4.1887902047 * (raiosP[ind_p]) ** 3)
     print(f'\033[0;1;44mMassa do planeta: {massa_planeta:.1f}\033[m')
+    print(f'\033[0;1;45mRaio do planeta: {raiosP[ind_p]:.1f}\033[m')
     print(f'\033[0;1;42mNome do planeta:{nomeP[ind_p]}\033[m')
-    # limpa terminal
-    os.system('cls')
+    #
+    time.sleep(3)
+    #
     print('\033[0;1;43mPreço dos produtos\033[m')
     for pos0,v in enumerate(preco_compra):
-        print(f'\033[0;1;45mLote:{pos0+1};Produto:{v[0]};Preço compra:{v[1]}\033[m')
+        print(f'\033[0;1;45mLote:{pos0+1};Produto:{v[0]};Disponível:{v[2]};Preço compra:{v[1]};Preço venda:{v[3]}\033[m')
+    #
     # compra de produtos
-    lote_desejado = int(input('Qual o lote do produto que deseja comprar(999 se não deseja comprar): '))
-    if lote_desejado != 999 and lote_desejado < len(preco_compra):
-        quantidade_produto = int(input('Qual a quantidade do produto em toneladas: '))
-        produtos_quantidade_teste = produtos_quantidade.copy()
-        produtos_quantidade_teste[preco_compra[lote_desejado-1][0]] = quantidade_produto
-        carga_atual_teste = produtos_quantidade_teste["comida"]+ produtos_quantidade_teste["minérios"]
-        valor_creditos = quantidade_produto*preco_compra[lote_desejado-1][1]
-        if carga_atual_teste <= carga_maxima and valor_creditos <= creditos:
-            creditos -= valor_creditos
-            produtos_quantidade = produtos_quantidade_teste
-            carga_atual = carga_atual_teste
-
+    while True:
+        lote_desejado = int(input('Qual o lote do produto que deseja comprar(999 se não deseja comprar): '))
+        if lote_desejado != 999 and lote_desejado <= len(preco_compra):
+            quantidade_produto = int(input('Qual a quantidade do produto em toneladas: '))
+            #
+            if quantidade_produto <= preco_compra[lote_desejado-1][2] and preco_compra[lote_desejado-1][2]-quantidade_produto >= 0:
+                produtos_quantidade_teste = produtos_quantidade.copy()
+                produtos_quantidade_teste[preco_compra[lote_desejado-1][0]] = quantidade_produto
+                carga_atual_teste = produtos_quantidade_teste["comida"]+ produtos_quantidade_teste["minérios"]
+                valor_creditos = quantidade_produto*preco_compra[lote_desejado-1][1]
+                print(f'\033[0;1;43mValor total: {valor_creditos}\033[m')
+                #
+                if carga_atual_teste <= carga_maxima and valor_creditos <= creditos:
+                    creditos -= valor_creditos
+                    produtos_quantidade = produtos_quantidade_teste
+                    carga_atual = carga_atual_teste
+                    preco_compra[lote_desejado-1][2] -= quantidade_produto
+        else:
+            break
+        os.system('cls')
+        for pos0, v in enumerate(preco_compra):
+            print(
+                f'\033[0;1;45mLote:{pos0 + 1};Produto:{v[0]};Disponível:{v[2]};Preço compra:{v[1]};Preço venda:{v[3]}\033[m')
+    #
+    # venda de produtos
+    while True:
+        lote_desejado = int(input('Qual o lote do produto que deseja vender(999 se não deseja vender): '))
+        if lote_desejado != 999 and lote_desejado <= len(preco_compra):
+            quantidade_produto = int(input('Qual a quantidade do produto em toneladas: '))
+            if quantidade_produto <= produtos_quantidade[preco_compra[lote_desejado-1][0]]:
+                valor_creditos = quantidade_produto * preco_compra[lote_desejado-1][3]
+                creditos += valor_creditos
+                produtos_quantidade[preco_compra[lote_desejado-1][0]] -= quantidade_produto
+                preco_compra[lote_desejado-1][2]+= quantidade_produto
+        else:
+            break
+    #
+    #
     time.sleep(6.0)
     os.system('cls')
     interface_terminal_nave()
@@ -421,7 +474,19 @@ def key_callback(window, key, scancode, action, mods):
         angulo_z += 1.75
     elif key == glfw.KEY_X:
         angulo_z -= 1.75
+    elif key == glfw.KEY_2:
+        os.system('cls')
+        interface_terminal_produtos()
+    elif key == glfw.KEY_1:
+        os.system('cls')
+        interface_terminal_nave()
 
+# função para interface de produtos
+def interface_terminal_produtos():
+    global produtos_quantidade
+    print('\033[33;1;42m           Produtos              \033[m')
+    for produto in produtos_quantidade.items():
+        print(f'\033[35;1;43m  {produto[0]} {produto[1]}t  \033[m')
 # função inicial
 def init(vertices,faces):
     # vertices, faces
@@ -689,7 +754,7 @@ def render(pos_luz,quantidade_faces,quantidade_vertices):
 
     aspect_ratio = 600 / 600
     # matrizes
-    projecao = pyrr.matrix44.create_perspective_projection_matrix(50.0, aspect_ratio, 1, 40000000.0)
+    projecao = pyrr.matrix44.create_perspective_projection_matrix(50.0, aspect_ratio, 1, 60000000.0)
     model_y = pyrr.matrix44.create_from_x_rotation(math.radians(angulo_x))
     model_x = pyrr.matrix44.create_from_y_rotation(math.radians(angulo_y))
     model_z = pyrr.matrix44.create_from_z_rotation(math.radians(angulo_z))
@@ -786,13 +851,12 @@ def main():
     global mov, camera_posicao,propulsor,combustivel,quadrante_atual,medida_chunk,vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, posE, raiosE\
         , posSN, raiosSN,nomeP,carga_atual
 
-    pos_estrela = lvn.soma_vetores([0, 0, -175_000],
+    pos_estrela = lvn.soma_vetores([0, 0, 0],
                                    lvn.multiplica_vetores(quadrante_atual, [medida_chunk, medida_chunk, medida_chunk]))
 
     random.seed(quadrante_atual[0] + quadrante_atual[1] + quadrante_atual[2])
 
     vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP,nomeP, posE, raiosE, posSN, raiosSN = gera_dados(pos_estrela)
-
     # cria janela
     glfw.init()
     window = glfw.create_window(600, 600, "SuperSpace 4", None, None)
@@ -838,9 +902,9 @@ def main():
         # configurações
         glfw.poll_events()
         glfw.swap_buffers(window)
-
+        # trata quadrante
         quadrante_novo = camera_posicao / pyrr.Vector3([medida_chunk, medida_chunk, medida_chunk])
-        quadrante_novo = [int(quadrante_novo[0]),int(quadrante_novo[1]),int(quadrante_novo[2])]
+        quadrante_novo = [int(round(quadrante_novo[0])),int(round(quadrante_novo[1])),int(round(quadrante_novo[2]))]
         if quadrante_novo != [int(quadrante_atual[0]),int(quadrante_atual[1]),int(quadrante_atual[2])]:
             pos_estrela = lvn.soma_vetores([0, 0, -175_000],lvn.multiplica_vetores(quadrante_novo,[medida_chunk, medida_chunk, medida_chunk]))
             quadrante_atual = quadrante_novo[:]
