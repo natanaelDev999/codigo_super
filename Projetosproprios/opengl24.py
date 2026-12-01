@@ -49,7 +49,7 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
 
                 x2 = raio * seno_phi * cosseno_theta
                 y2 = raio * cosseno_phi
-                z2 = round(raio * seno_phi * math.sin(theta),3)
+                z2 = round(raio * seno_phi * seno_theta,3)
                 x_m = 0
                 y_m = 0
                 z_m = 0
@@ -192,9 +192,15 @@ def normaliza_glm_converte_pyrr(vetor):
     vetor = pyrr.vector.normalise(vetor)
     return vetor
 
+def gera_nome():
+    global silabas
+    return random.choice(silabas) + random.choice(silabas) + random.choice(silabas)
 
+def gera_especie():
+    return random.choice(['felinos', 'crustáceos', 'reptilianos']) + ' ' + random.choice(['pretos', 'amarelos', 'brancos']) +' ' + random.choice(['encouraçados', 'lisos', 'peludos'])
 #####################################################
-vertices= faces= quantidade_vertices= quantidade_faces= posP= raiosP= posE= raiosE= posSN= raiosSN= nomeP = []
+vertices= faces= quantidade_vertices= quantidade_faces= posP= raiosP= posE= raiosE= posSN= raiosSN= nomeP = especieP = []
+nomeE =''
 # síbalas para criação de nome para os planeta e estrela
 silabas = ['va','ve','vi','vo','vu','ta','te','ti','to','tu','sa','se','si','so','su','ca','ce','ci','co','cu','vac','vec','voc','c',
        'a','e','i','o','u','tri','tre','la','le','li','lo','lu','tho','the','r']
@@ -213,7 +219,7 @@ angulo_z = 0
 # chunks
 medida_chunk = 350000
 # nave
-camera_posicao = pyrr.Vector3([0.0, 0.0,175_000+350000])
+camera_posicao = pyrr.Vector3([0.0, 0.0,175_000+350000*2])
 camera_cima = pyrr.Vector3([0.0, 1.0, 0.0])
 velocidade_nave = 0.
 max_velocidade = 100.0
@@ -223,6 +229,9 @@ yaw = -90
 mov = False
 propulsor = -1
 quadrante_atual = camera_posicao / pyrr.Vector3([medida_chunk,medida_chunk,medida_chunk])
+# nome do sistema planetário atual
+random.seed(quadrante_atual[0]+quadrante_atual[1]+quadrante_atual[2])
+nome_sistema_planetario = gera_nome()
 quadrante_atual = [int(round(quadrante_atual[0])),int(round(quadrante_atual[1])),int(round(quadrante_atual[2]))]
 combustivel = 100
 combustivel_maximo = 100
@@ -244,9 +253,6 @@ visualizador_espacial = [[' ',' ',' ',' ',' ',' ',' ',' ',' ',' '],
                 [' ',' ',' ',' ',' ',' ',' ',' ',' ',' ']]
 
 constante_grav = 0.000000674
-def gera_nome():
-    global silabas
-    return random.choice(silabas) + random.choice(silabas) + random.choice(silabas)
 def cria_sistema(pos):
     # nebulosa informações
     massa = random.randint(10**65,10**95)
@@ -257,6 +263,7 @@ def cria_sistema(pos):
     planeta_raio = []
     planeta_cor = []
     planeta_nome = []
+    planeta_especie = []
     # anéis
     ativ_aneis = []
     cor_aneis = []
@@ -267,6 +274,11 @@ def cria_sistema(pos):
     satelite_cor = []
     # dado da estrela
     raio_e = random.uniform(6955.9,7585.8)
+    quadrante_atual2 = camera_posicao / pyrr.Vector3([medida_chunk, medida_chunk, medida_chunk])
+    random.seed(quadrante_atual2[0]+quadrante_atual2[1]+quadrante_atual2[2]+max(quadrante_atual2[0],quadrante_atual2[1],quadrante_atual2[2]))
+    nome_e = gera_nome()
+    random.seed(None)
+    random.seed(quadrante_atual[0]+quadrante_atual[1]+quadrante_atual[2])
     massa-=raio_e
     for c in range(quantidade_planetas):
         # dados do planeta
@@ -297,6 +309,7 @@ def cria_sistema(pos):
         if massa-massa_p > 0:
             random.seed(pos_p[0]+pos_p[1]+pos_p[2])
             nome = gera_nome()
+            planeta_especie.append(gera_especie())
             planeta_nome.append(nome)
             planeta_pos.append(pos_p)
             planeta_raio.append(raio_p)
@@ -305,8 +318,8 @@ def cria_sistema(pos):
             cor_aneis.append(cor_a)
             angulo_aneis.append(angulo)
             massa-=massa_p
-    return {'planetas':[planeta_pos, planeta_raio, planeta_cor, ativ_aneis,cor_aneis,angulo_aneis,planeta_nome],'estrela':[[pos],
-            [raio_e],[[.75+random.uniform(0.12,0.25),.5+random.uniform(0.12,0.20),0]]],
+    return {'planetas':[planeta_pos, planeta_raio, planeta_cor, ativ_aneis,cor_aneis,angulo_aneis,planeta_nome,planeta_especie],'estrela':[[pos],
+            [raio_e],[[.75+random.uniform(0.12,0.25),.5+random.uniform(0.12,0.20),0]],nome_e],
             'satelites':[satelite_pos,satelite_raios,satelite_cor]}
 #################################################################################################
 def cria_precos(pos_p):
@@ -339,9 +352,10 @@ def comercio(ind_p):
             combustivel = combustivel_maximo
             creditos -= 5
     massa_planeta = 3. * (4.1887902047 * (raiosP[ind_p]) ** 3)
-    print(f'\033[0;1;44mMassa do planeta: {massa_planeta:.1f}\033[m')
+    print(f'\033[0;1;44mMassa do planeta: {massa_planeta}\033[m')
     print(f'\033[0;1;45mRaio do planeta: {raiosP[ind_p]:.1f}\033[m')
     print(f'\033[0;1;42mNome do planeta:{nomeP[ind_p]}\033[m')
+    print(f'\033[0;1;43mColônias de {especieP[ind_p]}\033[m')
     #
     time.sleep(3)
     #
@@ -480,6 +494,11 @@ def key_callback(window, key, scancode, action, mods):
     elif key == glfw.KEY_1:
         os.system('cls')
         interface_terminal_nave()
+    elif key == glfw.KEY_3:
+        os.system('cls')
+        # loop para renderização
+        carrega_planetas_visualizador(posP, posE[0])
+        desenha_visualizador()
 
 # função para interface de produtos
 def interface_terminal_produtos():
@@ -590,7 +609,7 @@ def init(vertices,faces):
     #  o fragment shader não recebe os atributos diretamente, apenas pelo vertex shader
     shader_fragmento = '''
 
-    #version 330 core 
+    #version 430 core 
 
     // recebimento e inserimento de valores
     // cria a variável de saída da cor
@@ -634,7 +653,7 @@ def init(vertices,faces):
 
     shader_vertices = '''
 
-    #version 330 core
+    #version 430 core
 
     // carrega o atributo de posição
     layout(location = 0) in vec3 atributo_pos;
@@ -808,6 +827,7 @@ def gera_dados(pos_estrela):
     ativ = informacoes['planetas'][3]
     angAnel = informacoes['planetas'][5]
     nomeP = informacoes['planetas'][6]
+    especieP = informacoes['planetas'][7]
     # informações para satélites naturais
     raiosSN = informacoes['satelites'][1]
     posSN = informacoes['satelites'][0]
@@ -816,6 +836,7 @@ def gera_dados(pos_estrela):
     raiosE = informacoes['estrela'][1]
     posE = informacoes['estrela'][0]
     corE = informacoes['estrela'][2]
+    nomeE = informacoes['estrela'][3]
     pos_luz = pyrr.Vector3(informacoes['estrela'][0])
 
     # adquire os dados dos triângulos
@@ -837,7 +858,7 @@ def gera_dados(pos_estrela):
     quantidade_vertices = len(vertices)
     # quantidade de faces
     quantidade_faces = len(faces)
-    return [vertices,faces,quantidade_vertices,quantidade_faces,posP,raiosP,nomeP,posE, raiosE,posSN,raiosSN]
+    return [vertices,faces,quantidade_vertices,quantidade_faces,posP,raiosP,nomeP,posE, raiosE,posSN,raiosSN,nomeE,especieP]
 # função para interface de terminal da nave
 def interface_terminal_nave():
     global velocidade_nave,combustivel,carga_atual,carga_maxima,creditos,produtos_quantidade
@@ -846,17 +867,40 @@ def interface_terminal_nave():
     print(f'   \033[34;1;45mcombustivel:{combustivel:.1f}\033[m')
     print(f'    \033[33;1;42mcréditos: {creditos}\033[m')
     print(f'      \033[36;1;47mcarga: {carga_atual}/{carga_maxima}\033[m')
+# função para plotar os planetas no visualizador
+def carrega_planetas_visualizador(posp,pose):
+    global visualizador_espacial,medida_chunk
+    for c in posp:
+        pos_projetada = lvn.divide_vetores(lvn.subtrai_vetores(pose,c),[medida_chunk,medida_chunk,medida_chunk])
+        pos_projetada = [pos_projetada[0]-int(pos_projetada[0]),pos_projetada[1]-int(pos_projetada[1]),pos_projetada[2]-int(pos_projetada[2])]
+        pos_projetada = lvn.multiplica_vetores(pos_projetada,[10,10,10])
+        pos_projetada = [int(pos_projetada[0]),int(pos_projetada[1]),int(pos_projetada[2])]
+        if pos_projetada[0] < 10 and pos_projetada[2] < 10:
+            visualizador_espacial[pos_projetada[0]][pos_projetada[2]] = '\033[0;1;42mO\033[m'
+    # estrela
+    visualizador_espacial[5][5] = '\033[0;1;43m*\033[m'
+# desenha visualizador
+def desenha_visualizador():
+    global visualizador_espacial, nome_sistema_planetario,nomeE
+    print('\033[0;1;45mVISUALIZAÇÃO DO SISTEMA\033[m')
+    print(f'\033[0;1;44m{" "*(11-len(nome_sistema_planetario)+2)}{nome_sistema_planetario.upper()}{" "*(11-len(nome_sistema_planetario)+4)}\033[m')
+    print(f'\033[0;1;43mNome da estrela: {nomeE}\033[m')
+    print('||'*10)
+    for c in visualizador_espacial:
+        for v in c:
+            print(f'\033[0;1;42m{v}\033[m',end='\033[0;1;42m \033[m')
+        print('||')
 # função central
 def main():
     global mov, camera_posicao,propulsor,combustivel,quadrante_atual,medida_chunk,vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, posE, raiosE\
-        , posSN, raiosSN,nomeP,carga_atual
+        , posSN, raiosSN,nomeP,carga_atual, nome_sistema_planetario,nomeE,especieP
 
     pos_estrela = lvn.soma_vetores([0, 0, 0],
                                    lvn.multiplica_vetores(quadrante_atual, [medida_chunk, medida_chunk, medida_chunk]))
 
     random.seed(quadrante_atual[0] + quadrante_atual[1] + quadrante_atual[2])
 
-    vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP,nomeP, posE, raiosE, posSN, raiosSN = gera_dados(pos_estrela)
+    vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP,nomeP, posE, raiosE, posSN, raiosSN ,nomeE,especieP = gera_dados(pos_estrela)
     # cria janela
     glfw.init()
     window = glfw.create_window(600, 600, "SuperSpace 4", None, None)
@@ -869,8 +913,9 @@ def main():
     # utiliza a função inicial
     init(vertices,faces)
 
+    os.system('cls')
+
     interface_terminal_nave()
-    # loop para renderização
     while not glfw.window_should_close(window):
         # carrega localização no chunk
         # renderiza
@@ -908,9 +953,12 @@ def main():
         if quadrante_novo != [int(quadrante_atual[0]),int(quadrante_atual[1]),int(quadrante_atual[2])]:
             pos_estrela = lvn.soma_vetores([0, 0, -175_000],lvn.multiplica_vetores(quadrante_novo,[medida_chunk, medida_chunk, medida_chunk]))
             quadrante_atual = quadrante_novo[:]
+            vertices = faces = quantidade_vertices = quantidade_faces = posP = raiosP = posE = raiosE = posSN = raiosSN = nomeP = []
             random.seed(quadrante_atual[0] + quadrante_atual[1] + quadrante_atual[2])
             # utiliza a função inicial
             init(vertices, faces)
+            vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, nomeP, posE, raiosE, posSN, raiosSN, nomeE = gera_dados(
+                pos_estrela)
     # termina janela
     glfw.terminate()
 
