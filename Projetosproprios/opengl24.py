@@ -54,9 +54,9 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
                 y_m = 0
                 z_m = 0
                 if tipo[0] != 3:
-                    x_m = random.random()/6
-                    y_m = random.random()/6
-                    z_m = random.random()/6
+                    x_m = random.random()/4
+                    y_m = random.random()/4
+                    z_m = random.random()/4
 
                 else:
                     x_m = random.random() / 100
@@ -70,9 +70,9 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
                 if tipo[0] == 1:
                     if (x2 **2) + (y2 **2) + (z2**2) > raio**2:
                         vertices.append([x2, y2, z2,
-                                         cor[0] + x_m*.75,
-                                         cor[1] + y_m*.75,
-                                         cor[2] + z_m*.75,
+                                         cor[0] + (x_m/2)*.75,
+                                         cor[1] + (y_m/2)*.75,
+                                         cor[2] + (z_m/2)*.75,
                                          normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
                                          pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
                     else:
@@ -111,7 +111,7 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
                 #     vertices.append([x2, y2, z2,
                 #                      1, 0, 0,
                 #                      normal[0], normal[1], normal[2],
-                #                      pos[0] - x_m, pos[1] - y_m, pos[2] - z_m])
+                #                      pos[0] - x_m, pos[1] - y_m, pos[2] - z_m]
         for i in range(coluna):
             for j in range(linha):
                 k1 = inicio + i * (linha + 1) + j
@@ -510,15 +510,15 @@ def interface_terminal_produtos():
 def init(vertices,faces):
     # vertices, faces
     global vao_id, shader_program_id,id_uniform_projecao, camera_visao, id_uniform_cor_luz, id_uniform_pos_luz
-    glClearColor(0,0,0.4,0)
+    glClearColor(0,0,0.2,0)
 
     # ativa back face culling
     glEnable(GL_DEPTH_TEST)
     glEnable(GL_CULL_FACE)
     glCullFace(GL_FRONT)
     # ativa transparência
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable(GL_BLEND)
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
 
     # transforma em uma lista de bytes
     vertices = np.array(vertices, np.dtype(np.float32))
@@ -631,6 +631,9 @@ def init(vertices,faces):
     // função inicial
     void main(){
         // comandos e declarações da função inicial
+        if (tipo_astro.x == 5) {
+            cor_fragmento = vec4(fragmento_cor,.10);
+        }
         if (tipo_astro.x == 4) {
             cor_fragmento = vec4(fragmento_cor,.20);
         }
@@ -847,10 +850,19 @@ def gera_dados(pos_estrela):
     estrelas_dados = cria_esfera(raiosE, posE, len(posE), [], corE, lvn.preenche_vetor(False, 1),
                                  len(planetas_dados[0] + satelites_dados[0]), lvn.preenche_vetor(3, 3), angAnel)
     estrelas_dados_brilho = cria_esfera([raiosE[0]+1500],posE,len(posE),[],corE,lvn.preenche_vetor(False,1),len(planetas_dados[0]+satelites_dados[0]+
-                                        estrelas_dados[0]),lvn.preenche_vetor(4,3),angAnel)
-
-    dados = [planetas_dados[0] + satelites_dados[0] + estrelas_dados[0] + estrelas_dados_brilho[0],
-             planetas_dados[1] + satelites_dados[1] + estrelas_dados[1] + estrelas_dados_brilho[1]]
+                                       estrelas_dados[0]),lvn.preenche_vetor(4,3),angAnel)
+    #
+    raiosAt = []
+    for c in raiosP:
+        raiosAt.append(c+1000)
+    #
+    planetas_atmosfera = cria_esfera(
+        raiosAt,
+        posP,len(posP),[],lvn.preenche_vetor([.6,0,1],len(posP)),lvn.preenche_vetor(False,len(posP)),len(planetas_dados[0]+satelites_dados[0]+estrelas_dados[0]+
+        estrelas_dados_brilho[0]),lvn.preenche_vetor(5,3),angAnel
+    )
+    dados = [planetas_dados[0] + satelites_dados[0] + estrelas_dados[0] + estrelas_dados_brilho[0]+planetas_atmosfera[0],
+             planetas_dados[1] + satelites_dados[1] + estrelas_dados[1] + estrelas_dados_brilho[1]+planetas_atmosfera[1]]
     vertices = dados[0]
     faces = dados[1]
 
