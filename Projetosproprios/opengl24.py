@@ -57,7 +57,6 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
                     x_m = random.random()/4
                     y_m = random.random()/4
                     z_m = random.random()/4
-
                 else:
                     x_m = random.random() / 100
                     y_m = random.random() / 100
@@ -66,30 +65,33 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
                 # n = ((p - 10)*c)*(-1) cálculo para adquirir a normal de um vértice de uma esfera
                 # fórmula acima minha
                 # fórmula que encontrei abaixo
-                normal = lvn.multiplica_vetores([x2,y2,z2],[tamanhoInv,tamanhoInv,tamanhoInv])
-                if tipo[0] == 1:
-                    if (x2 **2) + (y2 **2) + (z2**2) > raio**2:
-                        vertices.append([x2, y2, z2,
-                                         cor[0] + (x_m/2)*.75,
-                                         cor[1] + (y_m/2)*.75,
-                                         cor[2] + (z_m/2)*.75,
-                                         normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
-                                         pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
+                if j != linha+1:
+                    normal = lvn.multiplica_vetores([x2,y2,z2],[tamanhoInv,tamanhoInv,tamanhoInv])
+                    if tipo[0] == 1:
+                        if (x2 **2) + (y2 **2) + (z2**2) > raio**2:
+                            vertices.append([x2, y2, z2,
+                                             cor[0] + (x_m/2)*.75,
+                                             cor[1] + (y_m/2)*.75,
+                                             cor[2] + (z_m/2)*.75,
+                                             normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
+                                             pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
+                        else:
+                            vertices.append([x2, y2, z2,
+                                             cor[0] + x_m * .75,
+                                             cor[1] + y_m * 2.75,
+                                             cor[2] + z_m * 1.75,
+                                             normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
+                                             pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
+                    #
                     else:
                         vertices.append([x2, y2, z2,
                                          cor[0] + x_m * .75,
-                                         cor[1] + y_m * 2.75,
-                                         cor[2] + z_m * 1.75,
+                                         cor[1] + y_m * .75,
+                                         cor[2] + z_m * .75,
                                          normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
                                          pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
-                #
                 else:
-                    vertices.append([x2, y2, z2,
-                                     cor[0] + x_m * .75,
-                                     cor[1] + y_m * .75,
-                                     cor[2] + z_m * .75,
-                                     normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
-                                     pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
+                    vertices.append(vertices[inicio+1])
                 # vertices.append([x2, y2, z2,
                 #                  0,
                 #                  0.75 + y_m,
@@ -199,7 +201,7 @@ def gera_nome():
 def gera_especie():
     return random.choice(['felinos', 'crustáceos', 'reptilianos']) + ' ' + random.choice(['pretos', 'amarelos', 'brancos']) +' ' + random.choice(['encouraçados', 'lisos', 'peludos'])
 #####################################################
-vertices= faces= quantidade_vertices= quantidade_faces= posP= raiosP= posE= raiosE= posSN= raiosSN= nomeP = especieP = []
+vertices= faces= quantidade_vertices= quantidade_faces= posP= raiosP= posE= raiosE= posSN= raiosSN= nomeP = especieP =populacaoP= []
 nomeE =''
 # síbalas para criação de nome para os planeta e estrela
 silabas = ['va','ve','vi','vo','vu','ta','te','ti','to','tu','sa','se','si','so','su','ca','ce','ci','co','cu','vac','vec','voc','c',
@@ -264,6 +266,7 @@ def cria_sistema(pos):
     planeta_cor = []
     planeta_nome = []
     planeta_especie = []
+    planeta_populacao = []
     # anéis
     ativ_aneis = []
     cor_aneis = []
@@ -309,6 +312,8 @@ def cria_sistema(pos):
         if massa-massa_p > 0:
             random.seed(pos_p[0]+pos_p[1]+pos_p[2])
             nome = gera_nome()
+            populacao = random.randint(1,10)
+            planeta_populacao.append(populacao)
             planeta_especie.append(gera_especie())
             planeta_nome.append(nome)
             planeta_pos.append(pos_p)
@@ -318,7 +323,7 @@ def cria_sistema(pos):
             cor_aneis.append(cor_a)
             angulo_aneis.append(angulo)
             massa-=massa_p
-    return {'planetas':[planeta_pos, planeta_raio, planeta_cor, ativ_aneis,cor_aneis,angulo_aneis,planeta_nome,planeta_especie],'estrela':[[pos],
+    return {'planetas':[planeta_pos, planeta_raio, planeta_cor, ativ_aneis,cor_aneis,angulo_aneis,planeta_nome,planeta_especie,planeta_populacao],'estrela':[[pos],
             [raio_e],[[.75+random.uniform(0.12,0.25),.5+random.uniform(0.12,0.20),0]],nome_e],
             'satelites':[satelite_pos,satelite_raios,satelite_cor]}
 #################################################################################################
@@ -326,21 +331,24 @@ def cria_precos(pos_p):
     global quadrante_atual
     random.seed(pos_p[0]+pos_p[1]+pos_p[2])
     precos_compra =[]
-    produtos = ['comida','minérios']
-    precos_produtos_compras = [random.randint(15,20),random.randint(45,75)]
+    produtos = ['comida','minérios','têxteis','artigos de luxo','artigos médicos','armas','computadores','robôs','DNA animal modificado']
+    precos_produtos_compras = [random.randint(3, 9),random.randint(20, 80),random.randint(15,25),random.randint(190,260),random.randint(20,55),
+                               random.randint(100,170),random.randint(150,230),random.randint(180,240),random.randint(100,175)]
     precos_produtos_vendas = []
     #
     for v in range(len(precos_produtos_compras)):
         precos_produtos_vendas.append(random.randint(precos_produtos_compras[v]-int(precos_produtos_compras[v]/2),precos_produtos_compras[v]))
     #
-    quantidade_produtos = [random.randint(1,5),random.randint(2,8)]
+    quantidade_produtos = []
+    for c in range(len(produtos)):
+        quantidade_produtos.append(random.randint(0,15))
     for pos0,c in enumerate(produtos):
         precos_compra.append([c,precos_produtos_compras[pos0],quantidade_produtos[pos0],precos_produtos_vendas[pos0]])
     random.seed(quadrante_atual[0] + quadrante_atual[1] + quadrante_atual[2])
     return precos_compra
 # função para comércio
 def comercio(ind_p):
-    global combustivel,combustivel_maximo,creditos,produtos_quantidade,carga_atual
+    global combustivel,combustivel_maximo,creditos,produtos_quantidade,carga_atual,populacaoP
     # preço dos produtos
     preco_compra = cria_precos(posP[ind_p])
     # limpa terminal
@@ -356,12 +364,13 @@ def comercio(ind_p):
     print(f'\033[0;1;45mRaio do planeta: {raiosP[ind_p]:.1f}\033[m')
     print(f'\033[0;1;42mNome do planeta:{nomeP[ind_p]}\033[m')
     print(f'\033[0;1;43mColônias de {especieP[ind_p]}\033[m')
+    print(f'\033[0;1;46mPopulação: {populacaoP[ind_p]} b\033[m')
     #
     time.sleep(3)
     #
     print('\033[0;1;43mPreço dos produtos\033[m')
     for pos0,v in enumerate(preco_compra):
-        print(f'\033[0;1;45mLote:{pos0+1};Produto:{v[0]};Disponível:{v[2]};Preço compra:{v[1]};Preço venda:{v[3]}\033[m')
+        print(f'\033[0;1;45mLote:{pos0+1};Produto:{v[0]};Disponível:{v[2]};\033[0;1;42mPreço compra:{v[1]};\033[0;1;43mPreço venda:{v[3]}\033[m')
     #
     # compra de produtos
     while True:
@@ -451,7 +460,7 @@ def colisaoM(pos_player, pos_atros, raios,comercio_ativ=False):
 
 # função para entrada de teclado
 def key_callback(window, key, scancode, action, mods):
-    global camera_posicao, camera_frente, camera_cima, yaw, pitch, mov,propulsor,velocidade_nave, max_velocidade,angulo_z
+    global camera_posicao, camera_frente, camera_cima, yaw, pitch, mov,propulsor,velocidade_nave, max_velocidade,angulo_z,combustivel
     '''elif key == glfw.KEY_A:
         camera_posicao -= normaliza_glm_converte_pyrr(pyrr.vector3.cross(camera_frente, camera_cima)) * velocidade_nave
     elif key == glfw.KEY_D:
@@ -499,6 +508,24 @@ def key_callback(window, key, scancode, action, mods):
         # loop para renderização
         carrega_planetas_visualizador(posP, posE[0])
         desenha_visualizador()
+    elif key == glfw.KEY_H and action == 1:
+        if combustivel >= 45:
+            time.sleep(1)
+            print('\033[31m1\033[m', end='  ')
+            time.sleep(1)
+            print('\033[32m2\033[m', end='  ')
+            time.sleep(1)
+            print('\033[35m3\033[m', end='  ')
+            time.sleep(1)
+            print('\033[36m4\033[m', end='  ')
+            time.sleep(1)
+            print('\033[37m5\033[m')
+            print('\033[33mPULO ESPACIAL\033[m')
+            time.sleep(2)
+            os.system('cls')
+            interface_terminal_nave()
+            camera_posicao +=64000 * camera_frente
+            combustivel -= 25
 
 # função para interface de produtos
 def interface_terminal_produtos():
@@ -632,7 +659,15 @@ def init(vertices,faces):
     void main(){
         // comandos e declarações da função inicial
         if (tipo_astro.x == 5) {
-            cor_fragmento = vec4(fragmento_cor,.10);
+            // CÁLCULOS DE ILUMINAÇÃO
+
+            // difusa, peguei de um repositório do github
+            vec3 normal = normalize(fragmento_normal);
+            vec3 direcao_luz = normalize(luz_pos-fragmento_pos);
+            float diff = max(dot(normal, direcao_luz), 0.0);
+            vec3 difusa = diff * vec3(1.0f, 1.0f, 1.0f);
+        
+            cor_fragmento = vec4(fragmento_cor+difusa*2,.12);
         }
         if (tipo_astro.x == 4) {
             cor_fragmento = vec4(fragmento_cor,.20);
@@ -831,6 +866,7 @@ def gera_dados(pos_estrela):
     angAnel = informacoes['planetas'][5]
     nomeP = informacoes['planetas'][6]
     especieP = informacoes['planetas'][7]
+    populacaoP = informacoes['planetas'][8]
     # informações para satélites naturais
     raiosSN = informacoes['satelites'][1]
     posSN = informacoes['satelites'][0]
@@ -870,7 +906,7 @@ def gera_dados(pos_estrela):
     quantidade_vertices = len(vertices)
     # quantidade de faces
     quantidade_faces = len(faces)
-    return [vertices,faces,quantidade_vertices,quantidade_faces,posP,raiosP,nomeP,posE, raiosE,posSN,raiosSN,nomeE,especieP]
+    return [vertices,faces,quantidade_vertices,quantidade_faces,posP,raiosP,nomeP,posE, raiosE,posSN,raiosSN,nomeE,especieP,populacaoP]
 # função para interface de terminal da nave
 def interface_terminal_nave():
     global velocidade_nave,combustivel,carga_atual,carga_maxima,creditos,produtos_quantidade
@@ -905,14 +941,14 @@ def desenha_visualizador():
 # função central
 def main():
     global mov, camera_posicao,propulsor,combustivel,quadrante_atual,medida_chunk,vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, posE, raiosE\
-        , posSN, raiosSN,nomeP,carga_atual, nome_sistema_planetario,nomeE,especieP
+        , posSN, raiosSN,nomeP,carga_atual, nome_sistema_planetario,nomeE,especieP,populacaoP
 
     pos_estrela = lvn.soma_vetores([0, 0, 0],
                                    lvn.multiplica_vetores(quadrante_atual, [medida_chunk, medida_chunk, medida_chunk]))
 
     random.seed(quadrante_atual[0] + quadrante_atual[1] + quadrante_atual[2])
 
-    vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP,nomeP, posE, raiosE, posSN, raiosSN ,nomeE,especieP = gera_dados(pos_estrela)
+    vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP,nomeP, posE, raiosE, posSN, raiosSN ,nomeE,especieP,populacaoP = gera_dados(pos_estrela)
     # cria janela
     glfw.init()
     window = glfw.create_window(600, 600, "SuperSpace 4", None, None)
