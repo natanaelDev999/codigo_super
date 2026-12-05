@@ -186,8 +186,14 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
             ebo.append([int_atual + ini, int_prox + ini, ext_prox + ini])
 
     return [vertices, ebo]
-
-
+#####################################################
+#            ORGANIZAÇÃO DA MOVIMENTAÇÃO
+#                entre sistemas
+#1. Mapa e interface para o teletransporte
+#2. Calcular distância e o uso do combustível
+#   e verificar se é viável
+#3. Teletransportar até o sistema escolhido
+#(Pode haver problema na geração do sistema)
 #####################################################
 #            FUNÇÕES DE INICIALIZAÇÃO
 def normaliza_glm_converte_pyrr(vetor):
@@ -221,7 +227,7 @@ angulo_z = 0
 # chunks
 medida_chunk = 350000
 # nave
-camera_posicao = pyrr.Vector3([0.0, 0.0,175_000+350000*2])
+camera_posicao = pyrr.Vector3([0.0, 0.0,175_000])
 camera_cima = pyrr.Vector3([0.0, 1.0, 0.0])
 velocidade_nave = 0.
 max_velocidade = 100.0
@@ -253,7 +259,32 @@ visualizador_espacial = [[' ',' ',' ',' ',' ',' ',' ',' ',' ',' '],
                 [' ',' ',' ',' ',' ',' ',' ',' ',' ',' '],
                 [' ',' ',' ',' ',' ',' ',' ',' ',' ',' '],
                 [' ',' ',' ',' ',' ',' ',' ',' ',' ',' ']]
-
+# mapa para visualização da região Clusteriana da galáxia de Sextariam
+mapa_clusteriana = [[0,1,0,1,0,0,0,1,0,0],
+                    [0,0,0,0,0,1,0,0,0,0],
+                    [0,0,1,0,0,0,1,0,1,0],
+                    [1,0,1,0,1,0,0,0,0,0],
+                    [0,0,0,1,0,0,1,0,0,0],
+                    [0,0,0,0,0,0,0,0,0,0],
+                    [0,1,0,0,1,0,0,1,0,0],
+                    [0,0,0,1,0,0,1,0,0,0],
+                    [1,0,0,0,0,0,0,0,0,1]]
+#Visualização da região Clusteriana da galáxia de Sextariam
+def visualiza_clusteriana():
+    global mapa_clusteriana
+    os.system('cls')
+    print('\033[0;1;45m Galáxia de Sextariam\033[m')
+    print('\033[0;1;43m  Região de Clusteriana\033[m')
+    print(27*'-')
+    print('\033[0;1;42m 1 2 3 4 5 6 7 8 9 10\033[m')
+    for pos0,c in enumerate(mapa_clusteriana):
+        for v in c:
+            if v == 0:
+                print(f'\033[0;2;44m \033[m',end='\033[0;2;44m \033[m')
+            elif v == 1:
+                print(f'\033[0;2;43m*\033[m',end='\033[0;2;44m \033[m')
+        print(f'\033[0;1;44m{pos0+1}\033[m')
+#
 constante_grav = 0.000000674
 def cria_sistema(pos):
     # nebulosa informações
@@ -508,6 +539,8 @@ def key_callback(window, key, scancode, action, mods):
         # loop para renderização
         carrega_planetas_visualizador(posP, posE[0])
         desenha_visualizador()
+    elif key == glfw.KEY_4:
+        visualiza_clusteriana()
     elif key == glfw.KEY_H and action == 1:
         if combustivel >= 45:
             time.sleep(1)
@@ -539,13 +572,16 @@ def init(vertices,faces):
     global vao_id, shader_program_id,id_uniform_projecao, camera_visao, id_uniform_cor_luz, id_uniform_pos_luz
     glClearColor(0,0,0.2,0)
 
-    # ativa back face culling
+    # ativa back face culling e z-buffer
     glEnable(GL_DEPTH_TEST)
+    #
     glEnable(GL_CULL_FACE)
     glCullFace(GL_FRONT)
     # ativa transparência
     glEnable(GL_BLEND)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
+    # para bordas(muito útil)
+    #glBlendFunc(GL_ONE_MINUS_DST_ALPHA,GL_DST_ALPHA)
 
     # transforma em uma lista de bytes
     vertices = np.array(vertices, np.dtype(np.float32))
@@ -667,7 +703,7 @@ def init(vertices,faces):
             float diff = max(dot(normal, direcao_luz), 0.0);
             vec3 difusa = diff * vec3(1.0f, 1.0f, 1.0f);
         
-            cor_fragmento = vec4(fragmento_cor+difusa*2,.12);
+            cor_fragmento = vec4(fragmento_cor+difusa,.10);
         }
         if (tipo_astro.x == 4) {
             cor_fragmento = vec4(fragmento_cor,.20);
