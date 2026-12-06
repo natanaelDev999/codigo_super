@@ -22,6 +22,7 @@ import os
 import time
 
 def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel):
+    global instancia_principal
     vertices = []
     ebo = []
 
@@ -54,13 +55,13 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
                 y_m = 0
                 z_m = 0
                 if tipo[0] != 3:
-                    x_m = random.random()/4
-                    y_m = random.random()/4
-                    z_m = random.random()/4
+                    x_m = instancia_principal.random()/4
+                    y_m = instancia_principal.random()/4
+                    z_m = instancia_principal.random()/4
                 else:
-                    x_m = random.random() / 100
-                    y_m = random.random() / 100
-                    z_m = random.random() / 100
+                    x_m = instancia_principal.random() / 100
+                    y_m = instancia_principal.random() / 100
+                    z_m = instancia_principal.random() / 100
 
                 # n = ((p - 10)*c)*(-1) cálculo para adquirir a normal de um vértice de uma esfera
                 # fórmula acima minha
@@ -132,7 +133,7 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
         inicio = len(vertices)
         cor = raioCorP[c]
         angulo = angAnel[c]
-        tamanho_anel = random.random()+.5
+        tamanho_anel = instancia_principal.random()+.5
         for d in range(0, 1):
             for i in range(0, 50):
                 ang = 0 + (i / float(50 - 1) * (360 - 0))
@@ -200,12 +201,12 @@ def normaliza_glm_converte_pyrr(vetor):
     vetor = pyrr.vector.normalise(vetor)
     return vetor
 
-def gera_nome():
+def gera_nome(instancia):
     global silabas
-    return random.choice(silabas) + random.choice(silabas) + random.choice(silabas)
+    return instancia.choice(silabas) + instancia.choice(silabas) + instancia.choice(silabas)
 
-def gera_especie():
-    return random.choice(['felinos', 'crustáceos', 'reptilianos']) + ' ' + random.choice(['pretos', 'amarelos', 'brancos']) +' ' + random.choice(['encouraçados', 'lisos', 'peludos'])
+def gera_especie(instacia):
+    return instacia.choice(['felinos', 'crustáceos', 'reptilianos']) + ' ' + instacia.choice(['pretos', 'amarelos', 'brancos']) +' ' + instacia.choice(['encouraçados', 'lisos', 'peludos'])
 #####################################################
 vertices= faces= quantidade_vertices= quantidade_faces= posP= raiosP= posE= raiosE= posSN= raiosSN= nomeP = especieP =populacaoP= []
 nomeE =''
@@ -238,8 +239,8 @@ mov = False
 propulsor = -1
 quadrante_atual = camera_posicao / pyrr.Vector3([medida_chunk,medida_chunk,medida_chunk])
 # nome do sistema planetário atual
-random.seed(quadrante_atual[0]+quadrante_atual[1]+quadrante_atual[2])
-nome_sistema_planetario = gera_nome()
+instancia_principal = random.Random(quadrante_atual[0]+quadrante_atual[1]+quadrante_atual[2])
+nome_sistema_planetario = gera_nome(instancia_principal)
 quadrante_atual = [int(round(quadrante_atual[0])),int(round(quadrante_atual[1])),int(round(quadrante_atual[2]))]
 combustivel = 100
 combustivel_maximo = 100
@@ -297,8 +298,8 @@ def visualiza_clusteriana():
                 if confirma_teleporte == 'S':
                     mov_y = y_sistema*medida_chunk
                     mov_x = x_sistema*medida_chunk
-                    camera_posicao[0] += mov_x
-                    camera_posicao[2] += mov_y
+                    camera_posicao[0] = mov_x
+                    camera_posicao[2] = mov_y+175_000
                     combustivel -= round(distancia_sistema*10,2)
             else:
                 print('\033[0;1;41mCombustível insuficiente!\033[m')
@@ -308,11 +309,11 @@ def visualiza_clusteriana():
         print('\033[0;1;41mCoordenadas invalidas!\033[m')
 #
 constante_grav = 0.000000674
-def cria_sistema(pos):
+def cria_sistema(pos,instancia_global):
     # nebulosa informações
-    massa = random.randint(10**65,10**95)
+    massa = instancia_global.randint(10**65,10**95)
     # cria informações
-    quantidade_planetas = random.randint(1,8)
+    quantidade_planetas = instancia_global.randint(1,8)
     # dados do planeta
     planeta_pos = []
     planeta_raio = []
@@ -329,32 +330,30 @@ def cria_sistema(pos):
     satelite_pos = []
     satelite_cor = []
     # dado da estrela
-    raio_e = random.uniform(6955.9,7585.8)
+    raio_e = instancia_global.uniform(6955.9,7585.8)
     quadrante_atual2 = camera_posicao / pyrr.Vector3([medida_chunk, medida_chunk, medida_chunk])
-    random.seed(quadrante_atual2[0]+quadrante_atual2[1]+quadrante_atual2[2]+max(quadrante_atual2[0],quadrante_atual2[1],quadrante_atual2[2]))
-    nome_e = gera_nome()
-    random.seed(None)
-    random.seed(quadrante_atual[0]+quadrante_atual[1]+quadrante_atual[2])
+    instancia_nome_estrela = random.Random(quadrante_atual2[0]+quadrante_atual2[1]+quadrante_atual2[2]+max(quadrante_atual2[0],quadrante_atual2[1],quadrante_atual2[2]))
+    nome_e = gera_nome(instancia_nome_estrela)
     massa-=raio_e
     for c in range(quantidade_planetas):
         # dados do planeta
-        pos_p = [pos[0]+random.randint(-200975,200975)+((c+raio_e)*5),pos[1]+random.randint(-200975,200975)+((c+raio_e)*5),pos[2]+random.randint(-200975,200975)+((c+raio_e)*5)]
-        raio_p = random.uniform(5555.9,5985.8)
+        pos_p = [pos[0]+instancia_global.randint(-200975,200975)+((c+raio_e)*5),pos[1]+instancia_global.randint(-200975,200975)+((c+raio_e)*5),pos[2]+instancia_global.randint(-200975,200975)+((c+raio_e)*5)]
+        raio_p = instancia_global.uniform(5555.9,5985.8)
         massa_p = 3. * (4.1887902047 * (raio_p) ** 3)
-        cor_p = [random.uniform(0.0,1.0),random.uniform(0.0,1.0),random.uniform(0.0,1.0)]
+        cor_p = [instancia_global.uniform(0.0,1.0),instancia_global.uniform(0.0,1.0),instancia_global.uniform(0.0,1.0)]
         # anéis
-        ativ_a = random.choice([True,False])
-        cor_a = [0.0,random.uniform(0.0,1.0),random.uniform(0.0,1.0)]
-        angulo = random.randint(1,10)-c
+        ativ_a = instancia_global.choice([True,False])
+        cor_a = [0.0,instancia_global.uniform(0.0,1.0),instancia_global.uniform(0.0,1.0)]
+        angulo = instancia_global.randint(1,10)-c
         # satélites naturais
-        ativ_sate = random.choice([True, False])
+        ativ_sate = instancia_global.choice([True, False])
         if ativ_sate == True:
-            quant_sate = random.randint(1, 2)
+            quant_sate = instancia_global.randint(1, 2)
             for v in range(quant_sate):
                 pos_s = lvn.soma_vetores(pos_p,
-                                         [raio_p + random.uniform(-25000,25000)+(v)*8, raio_p + random.uniform(-25000,25000)+(v)*8, raio_p + random.uniform(-25000,25000)+(v)*8])
-                raio_s = random.uniform(1500.0, 2058.5)
-                cor_s = [random.uniform(0.0,1.0),random.uniform(0.0,1.0),random.uniform(0.0,1.0)]
+                                         [raio_p + instancia_global.uniform(-25000,25000)+(v)*8, raio_p + instancia_global.uniform(-25000,25000)+(v)*8, raio_p + instancia_global.uniform(-25000,25000)+(v)*8])
+                raio_s = instancia_global.uniform(1500.0, 2058.5)
+                cor_s = [instancia_global.uniform(0.0,1.0),instancia_global.uniform(0.0,1.0),instancia_global.uniform(0.0,1.0)]
                 massa_s = 3. * (4.1887902047 * (raio_s) ** 3)
                 massa_p += massa_s
                 if math.sqrt((pos_p[0]-pos_s[0])**2+(pos_p[1]-pos_s[1])**2+(pos_p[2]-pos_s[2])**2) > raio_p:
@@ -363,12 +362,12 @@ def cria_sistema(pos):
                     satelite_cor.append(cor_s)
         #
         if massa-massa_p > 0:
-            random.seed(pos_p[0]+pos_p[1]+pos_p[2])
-            nome = gera_nome()
-            populacao = random.randint(1,10)
-            random.seed(None)
+            gera_nome_planeta = random.Random(pos_p[0]+pos_p[1]+pos_p[2])
+            nome = gera_nome(gera_nome_planeta)
+            populacao = gera_nome_planeta.randint(1,10)
+
             planeta_populacao.append(populacao)
-            planeta_especie.append(gera_especie())
+            planeta_especie.append(gera_especie(gera_nome_planeta))
             planeta_nome.append(nome)
             planeta_pos.append(pos_p)
             planeta_raio.append(raio_p)
@@ -378,27 +377,26 @@ def cria_sistema(pos):
             angulo_aneis.append(angulo)
             massa-=massa_p
     return {'planetas':[planeta_pos, planeta_raio, planeta_cor, ativ_aneis,cor_aneis,angulo_aneis,planeta_nome,planeta_especie,planeta_populacao],'estrela':[[pos],
-            [raio_e],[[.75+random.uniform(0.12,0.25),.5+random.uniform(0.12,0.20),0]],nome_e],
+            [raio_e],[[.75+instancia_global.uniform(0.12,0.25),.5+instancia_global.uniform(0.12,0.20),0]],nome_e],
             'satelites':[satelite_pos,satelite_raios,satelite_cor]}
 #################################################################################################
 def cria_precos(pos_p):
     global quadrante_atual
-    random.seed(pos_p[0]+pos_p[1]+pos_p[2])
+    instancia_preco_planeta = random.Random(pos_p[0]+pos_p[1]+pos_p[2])
     precos_compra =[]
     produtos = ['comida','minérios','têxteis','artigos de luxo','artigos médicos','armas','computadores','robôs','DNA animal modificado']
-    precos_produtos_compras = [random.randint(3, 9),random.randint(20, 80),random.randint(15,25),random.randint(190,260),random.randint(20,55),
-                               random.randint(100,170),random.randint(150,230),random.randint(180,240),random.randint(100,175)]
+    precos_produtos_compras = [instancia_preco_planeta.randint(3, 9),instancia_preco_planeta.randint(20, 80),instancia_preco_planeta.randint(15,25),instancia_preco_planeta.randint(190,260),random.randint(20,55),
+                               instancia_preco_planeta.randint(100,170),instancia_preco_planeta.randint(150,230),instancia_preco_planeta.randint(180,240),instancia_preco_planeta.randint(100,175)]
     precos_produtos_vendas = []
     #
     for v in range(len(precos_produtos_compras)):
-        precos_produtos_vendas.append(random.randint(precos_produtos_compras[v]-int(precos_produtos_compras[v]/2),precos_produtos_compras[v]))
+        precos_produtos_vendas.append(instancia_preco_planeta.randint(precos_produtos_compras[v]-int(precos_produtos_compras[v]/2),precos_produtos_compras[v]))
     #
     quantidade_produtos = []
     for c in range(len(produtos)):
-        quantidade_produtos.append(random.randint(0,15))
+        quantidade_produtos.append(instancia_preco_planeta.randint(0,15))
     for pos0,c in enumerate(produtos):
         precos_compra.append([c,precos_produtos_compras[pos0],quantidade_produtos[pos0],precos_produtos_vendas[pos0]])
-    random.seed(quadrante_atual[0] + quadrante_atual[1] + quadrante_atual[2])
     return precos_compra
 # função para comércio
 def comercio(ind_p):
@@ -918,7 +916,8 @@ def render(pos_luz,quantidade_faces,quantidade_vertices):
     glUseProgram(0)
 # função para gerar o dados
 def gera_dados(pos_estrela):
-    informacoes = cria_sistema(pos_estrela)
+    global instancia_principal
+    informacoes = cria_sistema(pos_estrela,instancia_principal)
     # informações dos planetas
     raiosP = informacoes['planetas'][1]
     posP = informacoes['planetas'][0]
@@ -1003,12 +1002,10 @@ def desenha_visualizador():
 # função central
 def main():
     global mov, camera_posicao,propulsor,combustivel,quadrante_atual,medida_chunk,vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, posE, raiosE\
-        , posSN, raiosSN,nomeP,carga_atual, nome_sistema_planetario,nomeE,especieP,populacaoP
+        , posSN, raiosSN,nomeP,carga_atual, nome_sistema_planetario,nomeE,especieP,populacaoP,instancia_principal
 
     pos_estrela = lvn.soma_vetores([0, 0, 0],
                                    lvn.multiplica_vetores(quadrante_atual, [medida_chunk, medida_chunk, medida_chunk]))
-
-    random.seed(int(quadrante_atual[0]) + int(quadrante_atual[1]) + int(quadrante_atual[2]))
 
     vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP,nomeP, posE, raiosE, posSN, raiosSN ,nomeE,especieP,populacaoP = gera_dados(pos_estrela)
     # cria janela
@@ -1064,12 +1061,11 @@ def main():
             pos_estrela = lvn.soma_vetores([0, 0, 0],lvn.multiplica_vetores(quadrante_novo,[medida_chunk, medida_chunk, medida_chunk]))
             quadrante_atual = quadrante_novo[:]
             vertices= faces= quantidade_vertices= quantidade_faces= posP= raiosP= posE= raiosE= posSN= raiosSN= nomeP = especieP =populacaoP= []
-            random.seed(int(quadrante_atual[0]) + int(quadrante_atual[1]) + int(quadrante_atual[2]))
+            instancia_principal = random.Random(int(quadrante_atual[0]) + int(quadrante_atual[1]) + int(quadrante_atual[2]))
             # utiliza a função inicial
             vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, nomeP, posE, raiosE, posSN, raiosSN, nomeE, especieP, populacaoP = gera_dados(
                 pos_estrela)
             init(vertices, faces)
-            random.seed()
     # termina janela
     glfw.terminate()
 
