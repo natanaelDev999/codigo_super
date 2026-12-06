@@ -260,7 +260,7 @@ visualizador_espacial = [[' ',' ',' ',' ',' ',' ',' ',' ',' ',' '],
                 [' ',' ',' ',' ',' ',' ',' ',' ',' ',' '],
                 [' ',' ',' ',' ',' ',' ',' ',' ',' ',' ']]
 # mapa para visualização da região Clusteriana da galáxia de Sextariam
-mapa_clusteriana = [[0,1,0,1,0,0,0,1,0,0],
+mapa_clusteriana = [[1,1,0,1,0,0,0,1,0,0],
                     [0,0,0,0,0,1,0,0,0,0],
                     [0,0,1,0,0,0,1,0,1,0],
                     [1,0,1,0,1,0,0,0,0,0],
@@ -271,7 +271,7 @@ mapa_clusteriana = [[0,1,0,1,0,0,0,1,0,0],
                     [1,0,0,0,0,0,0,0,0,1]]
 #Visualização da região Clusteriana da galáxia de Sextariam
 def visualiza_clusteriana():
-    global mapa_clusteriana
+    global mapa_clusteriana,quadrante_atual,medida_chunk,camera_posicao,combustivel
     os.system('cls')
     print('\033[0;1;45m Galáxia de Sextariam\033[m')
     print('\033[0;1;43m  Região de Clusteriana\033[m')
@@ -280,10 +280,32 @@ def visualiza_clusteriana():
     for pos0,c in enumerate(mapa_clusteriana):
         for v in c:
             if v == 0:
-                print(f'\033[0;2;44m \033[m',end='\033[0;2;44m \033[m')
+                print(f'\033[0;3;44m \033[m',end='\033[0;2;44m \033[m')
             elif v == 1:
                 print(f'\033[0;2;43m*\033[m',end='\033[0;2;44m \033[m')
         print(f'\033[0;1;44m{pos0+1}\033[m')
+    # recebe dados para movimentar a nave
+    y_sistema = int(input('Qual a coordenada vertical do sistema?: '))
+    x_sistema = int(input('Qual a coordenada horizontal do sistema?: '))
+    #
+    if y_sistema-1 < 9 and x_sistema-1 < 10:
+        if mapa_clusteriana[y_sistema-1][x_sistema-1] == 1:
+            distancia_sistema = math.sqrt((quadrante_atual[0]-x_sistema)**2+(quadrante_atual[2]-y_sistema)**2)
+            print(f'\033[0;1;43mDistância: {round(distancia_sistema,2)};\033[0;1;45mCombustível necessário: {round(distancia_sistema*10,2)}\033[m')
+            if round(distancia_sistema*10,2) <= combustivel:
+                confirma_teleporte = str(input('Combustível suficiente;Deseja fazer o teletransporte?[S/N]: ')).upper()
+                if confirma_teleporte == 'S':
+                    mov_y = y_sistema*medida_chunk
+                    mov_x = x_sistema*medida_chunk
+                    camera_posicao[0] += mov_x
+                    camera_posicao[2] += mov_y
+                    combustivel -= round(distancia_sistema*10,2)
+            else:
+                print('\033[0;1;41mCombustível insuficiente!\033[m')
+        else:
+            print('\033[0;1;41mNão a sistema na região!\033[m')
+    else:
+        print('\033[0;1;41mCoordenadas invalidas!\033[m')
 #
 constante_grav = 0.000000674
 def cria_sistema(pos):
@@ -344,6 +366,7 @@ def cria_sistema(pos):
             random.seed(pos_p[0]+pos_p[1]+pos_p[2])
             nome = gera_nome()
             populacao = random.randint(1,10)
+            random.seed(None)
             planeta_populacao.append(populacao)
             planeta_especie.append(gera_especie())
             planeta_nome.append(nome)
@@ -539,7 +562,7 @@ def key_callback(window, key, scancode, action, mods):
         # loop para renderização
         carrega_planetas_visualizador(posP, posE[0])
         desenha_visualizador()
-    elif key == glfw.KEY_4:
+    elif key == glfw.KEY_4 and action == 1:
         visualiza_clusteriana()
     elif key == glfw.KEY_H and action == 1:
         if combustivel >= 45:
@@ -574,6 +597,9 @@ def init(vertices,faces):
 
     # ativa back face culling e z-buffer
     glEnable(GL_DEPTH_TEST)
+    # resolve problema da atmosfera
+    glDisable(GL_CULL_FACE)
+    glDepthFunc(GL_LEQUAL)
     #
     glEnable(GL_CULL_FACE)
     glCullFace(GL_FRONT)
@@ -703,7 +729,7 @@ def init(vertices,faces):
             float diff = max(dot(normal, direcao_luz), 0.0);
             vec3 difusa = diff * vec3(1.0f, 1.0f, 1.0f);
         
-            cor_fragmento = vec4(fragmento_cor+difusa,.10);
+            cor_fragmento = vec4(fragmento_cor+difusa,.1);
         }
         if (tipo_astro.x == 4) {
             cor_fragmento = vec4(fragmento_cor,.20);
@@ -982,7 +1008,7 @@ def main():
     pos_estrela = lvn.soma_vetores([0, 0, 0],
                                    lvn.multiplica_vetores(quadrante_atual, [medida_chunk, medida_chunk, medida_chunk]))
 
-    random.seed(quadrante_atual[0] + quadrante_atual[1] + quadrante_atual[2])
+    random.seed(int(quadrante_atual[0]) + int(quadrante_atual[1]) + int(quadrante_atual[2]))
 
     vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP,nomeP, posE, raiosE, posSN, raiosSN ,nomeE,especieP,populacaoP = gera_dados(pos_estrela)
     # cria janela
@@ -1035,14 +1061,15 @@ def main():
         quadrante_novo = camera_posicao / pyrr.Vector3([medida_chunk, medida_chunk, medida_chunk])
         quadrante_novo = [int(round(quadrante_novo[0])),int(round(quadrante_novo[1])),int(round(quadrante_novo[2]))]
         if quadrante_novo != [int(quadrante_atual[0]),int(quadrante_atual[1]),int(quadrante_atual[2])]:
-            pos_estrela = lvn.soma_vetores([0, 0, -175_000],lvn.multiplica_vetores(quadrante_novo,[medida_chunk, medida_chunk, medida_chunk]))
+            pos_estrela = lvn.soma_vetores([0, 0, 0],lvn.multiplica_vetores(quadrante_novo,[medida_chunk, medida_chunk, medida_chunk]))
             quadrante_atual = quadrante_novo[:]
-            vertices = faces = quantidade_vertices = quantidade_faces = posP = raiosP = posE = raiosE = posSN = raiosSN = nomeP = []
-            random.seed(quadrante_atual[0] + quadrante_atual[1] + quadrante_atual[2])
+            vertices= faces= quantidade_vertices= quantidade_faces= posP= raiosP= posE= raiosE= posSN= raiosSN= nomeP = especieP =populacaoP= []
+            random.seed(int(quadrante_atual[0]) + int(quadrante_atual[1]) + int(quadrante_atual[2]))
             # utiliza a função inicial
-            init(vertices, faces)
-            vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, nomeP, posE, raiosE, posSN, raiosSN, nomeE = gera_dados(
+            vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, nomeP, posE, raiosE, posSN, raiosSN, nomeE, especieP, populacaoP = gera_dados(
                 pos_estrela)
+            init(vertices, faces)
+            random.seed()
     # termina janela
     glfw.terminate()
 
