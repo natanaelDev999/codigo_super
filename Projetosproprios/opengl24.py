@@ -208,7 +208,7 @@ def gera_nome(instancia):
 def gera_especie(instacia):
     return instacia.choice(['felinos', 'crustáceos', 'reptilianos']) + ' ' + instacia.choice(['pretos', 'amarelos', 'brancos']) +' ' + instacia.choice(['encouraçados', 'lisos', 'peludos'])
 #####################################################
-vertices= faces= quantidade_vertices= quantidade_faces= posP= raiosP= posE= raiosE= posSN= raiosSN= nomeP = especieP =populacaoP= []
+vertices= faces= quantidade_vertices= quantidade_faces= posP= raiosP= posE= raiosE= posSN= raiosSN= nomeP = especieP =populacaoP=raiosAt= []
 nomeE =''
 # síbalas para criação de nome para os planeta e estrela
 silabas = ['va','ve','vi','vo','vu','ta','te','ti','to','tu','sa','se','si','so','su','ca','ce','ci','co','cu','vac','vec','voc','c',
@@ -245,8 +245,9 @@ quadrante_atual = [int(round(quadrante_atual[0])),int(round(quadrante_atual[1]))
 combustivel = 100
 combustivel_maximo = 100
 creditos = 100
+colisao_atmosfera = ''
 # trata de cargas, em toneladas
-produtos_quantidade= {"comida":0,"minérios":0}
+produtos_quantidade= {'comida':0,'minérios':0,'têxteis':0,'artigos de luxo':0,'artigos médicos':0,'armas':0,'computadores':0,'robôs':0,'DNA animal modificado':0}
 carga_atual = produtos_quantidade["comida"]+ produtos_quantidade["minérios"]
 carga_maxima = 5
 # mapa para facilitar localização no espaço
@@ -292,7 +293,7 @@ def visualiza_clusteriana():
     if y_sistema-1 < 9 and x_sistema-1 < 10:
         if mapa_clusteriana[y_sistema-1][x_sistema-1] == 1:
             distancia_sistema = math.sqrt((quadrante_atual[0]-x_sistema)**2+(quadrante_atual[2]-y_sistema)**2)
-            print(f'\033[0;1;43mDistância: {round(distancia_sistema,2)};\033[0;1;45mCombustível necessário: {round(distancia_sistema*10,2)}\033[m')
+            print(f'\033[0;1;43mDistância: {round(distancia_sistema,2)} anos-luz;\033[0;1;45mCombustível necessário: {round(distancia_sistema*10,2)}\033[m')
             if round(distancia_sistema*10,2) <= combustivel:
                 confirma_teleporte = str(input('Combustível suficiente;Deseja fazer o teletransporte?[S/N]: ')).upper()
                 if confirma_teleporte == 'S':
@@ -461,6 +462,11 @@ def comercio(ind_p):
                 preco_compra[lote_desejado-1][2]+= quantidade_produto
         else:
             break
+    instancia_planeta = random.Random()
+    roubo = instancia_planeta.choice([0, 0, 0, 1])
+    if roubo == 1:
+        print('\033[0;1;41mVocê foi roubado!\033[m')
+        creditos -= int(creditos/10)
     #
     #
     time.sleep(6.0)
@@ -916,7 +922,7 @@ def render(pos_luz,quantidade_faces,quantidade_vertices):
     glUseProgram(0)
 # função para gerar o dados
 def gera_dados(pos_estrela):
-    global instancia_principal
+    global instancia_principal,raiosAT
     informacoes = cria_sistema(pos_estrela,instancia_principal)
     # informações dos planetas
     raiosP = informacoes['planetas'][1]
@@ -949,7 +955,6 @@ def gera_dados(pos_estrela):
     estrelas_dados_brilho = cria_esfera([raiosE[0]+1500],posE,len(posE),[],corE,lvn.preenche_vetor(False,1),len(planetas_dados[0]+satelites_dados[0]+
                                        estrelas_dados[0]),lvn.preenche_vetor(4,3),angAnel)
     #
-    raiosAt = []
     for c in raiosP:
         raiosAt.append(c+1000)
     #
@@ -970,12 +975,13 @@ def gera_dados(pos_estrela):
     return [vertices,faces,quantidade_vertices,quantidade_faces,posP,raiosP,nomeP,posE, raiosE,posSN,raiosSN,nomeE,especieP,populacaoP]
 # função para interface de terminal da nave
 def interface_terminal_nave():
-    global velocidade_nave,combustivel,carga_atual,carga_maxima,creditos,produtos_quantidade
+    global velocidade_nave,combustivel,carga_atual,carga_maxima,creditos,produtos_quantidade,colisao_atmosfera
     print('\033[35;1;44m--- CONSOLE DA NAVE ---\033[m')
     print(f'    \033[32;1;43mvelocidade:{abs(velocidade_nave):.2f}\033[m')
     print(f'   \033[34;1;45mcombustivel:{combustivel:.1f}\033[m')
     print(f'    \033[33;1;42mcréditos: {creditos}\033[m')
     print(f'      \033[36;1;47mcarga: {carga_atual}/{carga_maxima}\033[m')
+    print(colisao_atmosfera)
 # função para plotar os planetas no visualizador
 def carrega_planetas_visualizador(posp,pose):
     global visualizador_espacial,medida_chunk
@@ -1002,7 +1008,7 @@ def desenha_visualizador():
 # função central
 def main():
     global mov, camera_posicao,propulsor,combustivel,quadrante_atual,medida_chunk,vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, posE, raiosE\
-        , posSN, raiosSN,nomeP,carga_atual, nome_sistema_planetario,nomeE,especieP,populacaoP,instancia_principal
+        , posSN, raiosSN,nomeP,carga_atual, nome_sistema_planetario,nomeE,especieP,populacaoP,instancia_principal,raiosAt,colisao_atmosfera
 
     pos_estrela = lvn.soma_vetores([0, 0, 0],
                                    lvn.multiplica_vetores(quadrante_atual, [medida_chunk, medida_chunk, medida_chunk]))
@@ -1039,6 +1045,14 @@ def main():
             break
         if colisaoM(camera_posicao, posE, raiosE) == False:
             break
+        if colisaoM(camera_posicao, posP,raiosAt) == False and colisao_atmosfera == '':
+            colisao_atmosfera = '\033[0;1;41mADENTRANDO ATMOSFERA\033[m'
+            os.system('cls')
+            interface_terminal_nave()
+        if colisaoM(camera_posicao,posP,raiosAt) == True and colisao_atmosfera == '\033[0;1;41mADENTRANDO ATMOSFERA\033[m':
+            colisao_atmosfera = ''
+            os.system('cls')
+            interface_terminal_nave()
         # movimentação
         if mov == True and combustivel > 0:
             if propulsor == 1:
@@ -1060,7 +1074,7 @@ def main():
         if quadrante_novo != [int(quadrante_atual[0]),int(quadrante_atual[1]),int(quadrante_atual[2])]:
             pos_estrela = lvn.soma_vetores([0, 0, 0],lvn.multiplica_vetores(quadrante_novo,[medida_chunk, medida_chunk, medida_chunk]))
             quadrante_atual = quadrante_novo[:]
-            vertices= faces= quantidade_vertices= quantidade_faces= posP= raiosP= posE= raiosE= posSN= raiosSN= nomeP = especieP =populacaoP= []
+            vertices= faces= quantidade_vertices= quantidade_faces= posP= raiosP= posE= raiosE= posSN= raiosSN= nomeP = especieP =populacaoP,raiosAt= []
             instancia_principal = random.Random(int(quadrante_atual[0]) + int(quadrante_atual[1]) + int(quadrante_atual[2]))
             # utiliza a função inicial
             vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, nomeP, posE, raiosE, posSN, raiosSN, nomeE, especieP, populacaoP = gera_dados(
