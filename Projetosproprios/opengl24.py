@@ -10,8 +10,8 @@ import ctypes
 import pyrr
 # biblioteca para matemática básica com ângulos
 import math
-# biblioteca matemática especializada para OpenGL
-# import glm
+#  biblioteca matemática especializada para OpenGL
+#  import glm
 # biblioteca para aleatoriedade
 import random
 # biblioteca para trabalhar com listas
@@ -21,7 +21,8 @@ import os
 # biblioteca para tempo
 import time
 
-def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel):
+def cria_esfera(raioA, posA, cont, raioCorP, corP,
+                ativ, ini: int, tipo, angAnel,totNAneis=False):
     global instancia_principal
     vertices = []
     ebo = []
@@ -48,9 +49,14 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
                 cosseno_theta = math.cos(theta)
                 seno_theta = math.sin(theta)
 
-                x2 = raio * seno_phi * cosseno_theta
-                y2 = raio * cosseno_phi
-                z2 = round(raio * seno_phi * seno_theta,3)
+                if tipo[0] == 6:
+                    x2 = raio * seno_phi * cosseno_theta*seno_theta
+                    y2 = raio * cosseno_phi
+                    z2 = round(raio * seno_phi * seno_theta, 3)
+                else:
+                    x2 = raio * seno_phi * cosseno_theta
+                    y2 = raio * cosseno_phi
+                    z2 = round(raio * seno_phi * seno_theta,3)
                 x_m = 0
                 y_m = 0
                 z_m = 0
@@ -58,6 +64,10 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
                     x_m = instancia_principal.random()/4
                     y_m = instancia_principal.random()/4
                     z_m = instancia_principal.random()/4
+                elif tipo[0] == 6:
+                    x_m = instancia_principal.random()*5
+                    y_m = instancia_principal.random()*5
+                    z_m = instancia_principal.random()*5
                 else:
                     x_m = instancia_principal.random() / 100
                     y_m = instancia_principal.random() / 100
@@ -84,6 +94,13 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
                                              normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
                                              pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
                     #
+                    elif tipo[0] == 6:
+                        vertices.append([x2, y2, z2,
+                                         cor[0],
+                                         cor[1],
+                                         cor[2],
+                                         normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
+                                         pos[0] - x_m*2, pos[1] - y_m*2, pos[2] - z_m*2, tipo[0], tipo[1], tipo[2]])
                     else:
                         vertices.append([x2, y2, z2,
                                          cor[0] + x_m * .75,
@@ -124,6 +141,8 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
                 # if i == 0:
                 #     ebo.append([k1+1,k2,k1]
     # aneis
+    if totNAneis == False:
+        return [vertices, ebo]
     for c in range(cont):
         ativacao = ativ[c]
         if ativacao == False:
@@ -170,7 +189,6 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
                                  0, 0, 1,
                                  centro[0], centro[1], centro[2],
                                  tipo[0], tipo[1], tipo[2]])
-
         for i in range(50):
             proximo_i = (i + 1) % 50
 
@@ -187,15 +205,7 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP, ativ, ini: int, tipo, angAnel
             ebo.append([int_atual + ini, int_prox + ini, ext_prox + ini])
 
     return [vertices, ebo]
-#####################################################
-#            ORGANIZAÇÃO DA MOVIMENTAÇÃO
-#                entre sistemas
-#1. Mapa e interface para o teletransporte
-#2. Calcular distância e o uso do combustível
-#   e verificar se é viável
-#3. Teletransportar até o sistema escolhido
-#(Pode haver problema na geração do sistema)
-#####################################################
+##################################################
 #            FUNÇÕES DE INICIALIZAÇÃO
 def normaliza_glm_converte_pyrr(vetor):
     vetor = pyrr.vector.normalise(vetor)
@@ -208,9 +218,31 @@ def gera_nome(instancia):
 def gera_especie(instacia):
     return instacia.choice(['felinos', 'crustáceos', 'reptilianos']) + ' ' + instacia.choice(['pretos', 'amarelos', 'brancos']) +' ' + instacia.choice(['encouraçados', 'lisos', 'peludos'])
 #####################################################
+#                    ASTEROIDES
+def gera_posicao_asteroides(posEstrela,inicio):
+    instancia_asteroides = random.Random()
+    # informação dos asteroides
+    pos_asteroides = []
+    cor_asteroides = []
+    tamanho_asteroides = []
+    #
+    quant = instancia_asteroides.randint(20,60)
+    for a in range(quant):
+        # Instância para cada asteroide(atualização)
+        #
+        instancia_asteroide = random.Random()
+        pos_asteroides.append(lvn.soma_vetores([instancia_asteroide.randint(-100975,100975),instancia_asteroide.randint(-100975,100975),instancia_asteroide.randint(-100975,100975)],
+                                        posEstrela))
+        cor_asteroides.append([0.20+instancia_asteroide.uniform(0.1,0.2),0.2+instancia_asteroide.uniform(0.1,0.2),
+                               0.2+instancia_asteroide.uniform(0.1,0.2)])
+        tamanho_asteroides.append(instancia_asteroide.randint(50,900))
+    dados_asteroides = cria_esfera(tamanho_asteroides,pos_asteroides,quant,[],cor_asteroides,[],inicio,[6,6,6],[])
+
+    return [dados_asteroides[0],dados_asteroides[1]]
+#####################################################
 vertices= faces= quantidade_vertices= quantidade_faces= posP= raiosP= posE= raiosE= posSN= raiosSN= nomeP = especieP =populacaoP=raiosAt= []
 nomeE =''
-# síbalas para criação de nome para os planeta e estrela
+# síbalas para criação de nome para os planetas e estrelas
 silabas = ['va','ve','vi','vo','vu','ta','te','ti','to','tu','sa','se','si','so','su','ca','ce','ci','co','cu','vac','vec','voc','c',
        'a','e','i','o','u','tri','tre','la','le','li','lo','lu','tho','the','r']
 # variáveis
@@ -251,6 +283,15 @@ produtos_quantidade= {'comida':0,'minérios':0,'têxteis':0,'artigos de luxo':0,
 carga_atual = produtos_quantidade["comida"]+ produtos_quantidade["minérios"]
 carga_maxima = 5
 # mapa para facilitar localização no espaço
+#####################################################
+#            ORGANIZAÇÃO DA MOVIMENTAÇÃO
+#                entre sistemas
+#1. Mapa e interface para o teletransporte
+#2. Calcular distância e o uso do combustível
+#   e verificar se é viável
+#3. Teletransportar até o sistema escolhido
+#(Pode haver problema na geração do sistema)
+#####################################################
 visualizador_espacial = [[' ',' ',' ',' ',' ',' ',' ',' ',' ',' '],
                 [' ',' ',' ',' ',' ',' ',' ',' ',' ',' '],
                 [' ',' ',' ',' ',' ',' ',' ',' ',' ',' '],
@@ -352,8 +393,8 @@ def cria_sistema(pos,instancia_global):
             quant_sate = instancia_global.randint(1, 2)
             for v in range(quant_sate):
                 pos_s = lvn.soma_vetores(pos_p,
-                                         [raio_p + instancia_global.uniform(-25000,25000)+(v)*8, raio_p + instancia_global.uniform(-25000,25000)+(v)*8, raio_p + instancia_global.uniform(-25000,25000)+(v)*8])
-                raio_s = instancia_global.uniform(1500.0, 2058.5)
+                                         [raio_p + instancia_global.uniform(-30000,30000)+(v)*8, raio_p + instancia_global.uniform(-30000,30000)+(v)*8, raio_p + instancia_global.uniform(-30000,30000)+(v)*8])
+                raio_s = instancia_global.uniform(2500.0, 3058.5)
                 cor_s = [instancia_global.uniform(0.0,1.0),instancia_global.uniform(0.0,1.0),instancia_global.uniform(0.0,1.0)]
                 massa_s = 3. * (4.1887902047 * (raio_s) ** 3)
                 massa_p += massa_s
@@ -523,51 +564,67 @@ def key_callback(window, key, scancode, action, mods):
         camera_posicao -= normaliza_glm_converte_pyrr(pyrr.vector3.cross(camera_frente, camera_cima)) * velocidade_nave
     elif key == glfw.KEY_D:
         camera_posicao += normaliza_glm_converte_pyrr(pyrr.vector3.cross(camera_frente, camera_cima)) * velocidade_nave'''
+    # liga propulsor para frente
     if key == glfw.KEY_O:
         mov = True
         propulsor = 1
         # camera_posicao += velocidade_nave * camera_frente
+    # liga qualquer propulsor em ação
     elif key == glfw.KEY_P:
         mov = False
         # camera_posicao -= velocidade_nave * camera_frente
+    # liga propulsor para trás
     elif key == glfw.KEY_I:
         mov = True
         propulsor = -1
+    # gira a camera para cima
     elif key == glfw.KEY_W:
         pitch += 1.75
+    # gira a camera para baixo
     elif key == glfw.KEY_S:
         pitch -= 1.75
+    # gira a camera para esquerda
     elif key == glfw.KEY_A:
         yaw -= 1.75
+    # gira a camera para direita
     elif key == glfw.KEY_D:
         yaw += 1.75
+    # aumenta velocidade
     elif key == glfw.KEY_R and action == 1:
         if round(velocidade_nave,2) < max_velocidade:
             velocidade_nave += 10.0
         os.system('cls')
         interface_terminal_nave()
+    # diminui velocidade
     elif key == glfw.KEY_T and action == 1:
         if round(velocidade_nave,2) > 0.00:
             velocidade_nave -= 10.00
         os.system('cls')
         interface_terminal_nave()
+    # rotaciona no eixo z a camera
     elif key == glfw.KEY_Z:
         angulo_z += 1.75
+    # rotaciona no eixo z a camera
     elif key == glfw.KEY_X:
         angulo_z -= 1.75
+    # abre interface para visualizar produtos carregados
     elif key == glfw.KEY_2:
         os.system('cls')
         interface_terminal_produtos()
+    # volta para interface principal
     elif key == glfw.KEY_1:
         os.system('cls')
         interface_terminal_nave()
+    # abre interface para visualização do sistema
     elif key == glfw.KEY_3:
         os.system('cls')
         # loop para renderização
         carrega_planetas_visualizador(posP, posE[0])
         desenha_visualizador()
+    # abre interface para teletransporte entre sistemas planetários
     elif key == glfw.KEY_4 and action == 1:
         visualiza_clusteriana()
+    # pulo espacial
     elif key == glfw.KEY_H and action == 1:
         if combustivel >= 45:
             time.sleep(1)
@@ -724,6 +781,17 @@ def init(vertices,faces):
     // função inicial
     void main(){
         // comandos e declarações da função inicial
+        if (tipo_astro.x == 6) {
+        // CÁLCULOS DE ILUMINAÇÃO
+
+            // difusa, peguei de um repositório do github
+            vec3 normal = normalize(fragmento_normal);
+            vec3 direcao_luz = normalize(luz_pos-fragmento_pos);
+            float diff = max(dot(normal, direcao_luz), 0.0);
+            vec3 difusa = diff * vec3(1.0f, 1.0f, 1.0f);
+        
+            cor_fragmento = vec4(fragmento_cor*difusa*1.5,1.);
+        }
         if (tipo_astro.x == 5) {
             // CÁLCULOS DE ILUMINAÇÃO
 
@@ -946,7 +1014,7 @@ def gera_dados(pos_estrela):
     pos_luz = pyrr.Vector3(informacoes['estrela'][0])
 
     # adquire os dados dos triângulos
-    planetas_dados = cria_esfera(raiosP, posP, len(posP), corRaioP, corP, ativ, 0, lvn.preenche_vetor(1, 3), angAnel)
+    planetas_dados = cria_esfera(raiosP, posP, len(posP), corRaioP, corP, ativ, 0, lvn.preenche_vetor(1, 3), angAnel,True)
     satelites_dados = cria_esfera(raiosSN, posSN, len(posSN), [[], [], []], corSN,
                                   lvn.preenche_vetor(False, len(posSN)),
                                   len(planetas_dados[0]), lvn.preenche_vetor(2, 3), angAnel)
@@ -954,17 +1022,19 @@ def gera_dados(pos_estrela):
                                  len(planetas_dados[0] + satelites_dados[0]), lvn.preenche_vetor(3, 3), angAnel)
     estrelas_dados_brilho = cria_esfera([raiosE[0]+1500],posE,len(posE),[],corE,lvn.preenche_vetor(False,1),len(planetas_dados[0]+satelites_dados[0]+
                                        estrelas_dados[0]),lvn.preenche_vetor(4,3),angAnel)
-    #
     for c in raiosP:
         raiosAt.append(c+1000)
-    #
+    # astmosfera
     planetas_atmosfera = cria_esfera(
         raiosAt,
         posP,len(posP),[],lvn.preenche_vetor([.6,0,1],len(posP)),lvn.preenche_vetor(False,len(posP)),len(planetas_dados[0]+satelites_dados[0]+estrelas_dados[0]+
         estrelas_dados_brilho[0]),lvn.preenche_vetor(5,3),angAnel
     )
-    dados = [planetas_dados[0] + satelites_dados[0] + estrelas_dados[0] + estrelas_dados_brilho[0]+planetas_atmosfera[0],
-             planetas_dados[1] + satelites_dados[1] + estrelas_dados[1] + estrelas_dados_brilho[1]+planetas_atmosfera[1]]
+    # asteroides
+    asteroides_dados = gera_posicao_asteroides(pos_estrela, len(planetas_dados[0]+satelites_dados[0]+estrelas_dados[0]+estrelas_dados_brilho[0]+planetas_atmosfera[0]))
+    #
+    dados = [planetas_dados[0] + satelites_dados[0] + estrelas_dados[0] + estrelas_dados_brilho[0]+planetas_atmosfera[0]+asteroides_dados[0],
+             planetas_dados[1] + satelites_dados[1] + estrelas_dados[1] + estrelas_dados_brilho[1]+planetas_atmosfera[1]+asteroides_dados[1]]
     vertices = dados[0]
     faces = dados[1]
 
@@ -1009,6 +1079,9 @@ def desenha_visualizador():
 def main():
     global mov, camera_posicao,propulsor,combustivel,quadrante_atual,medida_chunk,vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, posE, raiosE\
         , posSN, raiosSN,nomeP,carga_atual, nome_sistema_planetario,nomeE,especieP,populacaoP,instancia_principal,raiosAt,colisao_atmosfera
+
+    # atributos
+    # pos,cor,normal,translação(vetor),tipo do vértice
 
     pos_estrela = lvn.soma_vetores([0, 0, 0],
                                    lvn.multiplica_vetores(quadrante_atual, [medida_chunk, medida_chunk, medida_chunk]))
