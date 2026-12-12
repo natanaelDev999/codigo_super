@@ -27,10 +27,14 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP,
     vertices = []
     ebo = []
 
-    coluna = 30
-    linha = 30
-
-
+    coluna = 0
+    linha = 0
+    if tipo[0] != 6:
+        coluna = 30
+        linha = 30
+    else:
+        coluna = 10
+        linha = 10
     # esfera
     for c in range(cont):
         pos = posA[c]
@@ -49,25 +53,20 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP,
                 cosseno_theta = math.cos(theta)
                 seno_theta = math.sin(theta)
 
-                if tipo[0] == 6:
-                    x2 = raio * seno_phi * cosseno_theta*seno_theta
-                    y2 = raio * cosseno_phi
-                    z2 = round(raio * seno_phi * seno_theta, 3)
-                else:
-                    x2 = raio * seno_phi * cosseno_theta
-                    y2 = raio * cosseno_phi
-                    z2 = round(raio * seno_phi * seno_theta,3)
+                x2 = raio * seno_phi * cosseno_theta
+                y2 = raio * cosseno_phi
+                z2 = round(raio * seno_phi * seno_theta, 3)
                 x_m = 0
                 y_m = 0
                 z_m = 0
                 if tipo[0] != 3:
-                    x_m = instancia_principal.random()/4
-                    y_m = instancia_principal.random()/4
-                    z_m = instancia_principal.random()/4
+                    x_m = instancia_principal.random()/2
+                    y_m = instancia_principal.random()/2
+                    z_m = instancia_principal.random()/2
                 elif tipo[0] == 6:
-                    x_m = instancia_principal.random()*5
-                    y_m = instancia_principal.random()*5
-                    z_m = instancia_principal.random()*5
+                    x_m = instancia_principal.random()*1000
+                    y_m = instancia_principal.random()*1000
+                    z_m = instancia_principal.random()*1000
                 else:
                     x_m = instancia_principal.random() / 100
                     y_m = instancia_principal.random() / 100
@@ -75,8 +74,8 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP,
 
                 # n = ((p - 10)*c)*(-1) cálculo para adquirir a normal de um vértice de uma esfera
                 # fórmula acima minha
-                # fórmula que encontrei abaixo
                 if j != linha+1:
+                    # fórmula que encontrei abaixo
                     normal = lvn.multiplica_vetores([x2,y2,z2],[tamanhoInv,tamanhoInv,tamanhoInv])
                     if tipo[0] == 1:
                         if (x2 **2) + (y2 **2) + (z2**2) > raio**2:
@@ -95,7 +94,7 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP,
                                              pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
                     #
                     elif tipo[0] == 6:
-                        vertices.append([x2, y2, z2,
+                        vertices.append([x2+x_m, y2+y_m, z2+z_m,
                                          cor[0],
                                          cor[1],
                                          cor[2],
@@ -217,9 +216,12 @@ def gera_nome(instancia):
 
 def gera_especie(instacia):
     return instacia.choice(['felinos', 'crustáceos', 'reptilianos']) + ' ' + instacia.choice(['pretos', 'amarelos', 'brancos']) +' ' + instacia.choice(['encouraçados', 'lisos', 'peludos'])
+def gera_material(instancia):
+    return instancia.choice(['condrito','pedregoso','metálico'])
 #####################################################
 #                    ASTEROIDES
 def gera_posicao_asteroides(posEstrela,inicio):
+    global posAtr,RaioAtr,nomeAtr,materialAtr
     instancia_asteroides = random.Random()
     # informação dos asteroides
     pos_asteroides = []
@@ -229,18 +231,31 @@ def gera_posicao_asteroides(posEstrela,inicio):
     quant = instancia_asteroides.randint(20,60)
     for a in range(quant):
         # Instância para cada asteroide(atualização)
-        #
+        # informações do asteroide
         instancia_asteroide = random.Random()
-        pos_asteroides.append(lvn.soma_vetores([instancia_asteroide.randint(-100975,100975),instancia_asteroide.randint(-100975,100975),instancia_asteroide.randint(-100975,100975)],
-                                        posEstrela))
+        pos_asteroide = lvn.soma_vetores([instancia_asteroide.randint(-100975,100975),instancia_asteroide.randint(-100975,100975),instancia_asteroide.randint(-100975,100975)],posEstrela)
+        tamanho_asteroide =instancia_asteroide.randint(50,900)
+        nome_asteroide = gera_nome(instancia_asteroide)
+        material_asteroide = gera_material(instancia_asteroide)
+        pos_asteroides.append(pos_asteroide)
         cor_asteroides.append([0.20+instancia_asteroide.uniform(0.1,0.2),0.2+instancia_asteroide.uniform(0.1,0.2),
                                0.2+instancia_asteroide.uniform(0.1,0.2)])
-        tamanho_asteroides.append(instancia_asteroide.randint(50,900))
+        tamanho_asteroides.append(tamanho_asteroide)
+        # dados para colisão, e mineração
+        posAtr.append(pos_asteroide)
+        nomeAtr.append(nome_asteroide)
+        RaioAtr.append(tamanho_asteroide)
+        materialAtr.append(material_asteroide)
     dados_asteroides = cria_esfera(tamanho_asteroides,pos_asteroides,quant,[],cor_asteroides,[],inicio,[6,6,6],[])
-
     return [dados_asteroides[0],dados_asteroides[1]]
 #####################################################
 vertices= faces= quantidade_vertices= quantidade_faces= posP= raiosP= posE= raiosE= posSN= raiosSN= nomeP = especieP =populacaoP=raiosAt= []
+# asteroides
+posAtr=[]
+RaioAtr=[]
+nomeAtr = []
+materialAtr = []
+# nome da estrela
 nomeE =''
 # síbalas para criação de nome para os planetas e estrelas
 silabas = ['va','ve','vi','vo','vu','ta','te','ti','to','tu','sa','se','si','so','su','ca','ce','ci','co','cu','vac','vec','voc','c',
@@ -280,7 +295,7 @@ creditos = 100
 colisao_atmosfera = ''
 # trata de cargas, em toneladas
 produtos_quantidade= {'comida':0,'minérios':0,'têxteis':0,'artigos de luxo':0,'artigos médicos':0,'armas':0,'computadores':0,'robôs':0,'DNA animal modificado':0}
-carga_atual = produtos_quantidade["comida"]+ produtos_quantidade["minérios"]
+carga_atual = produtos_quantidade["comida"]+ produtos_quantidade["minérios"]+produtos_quantidade['têxteis']+produtos_quantidade['artigos médicos']+produtos_quantidade['armas']+produtos_quantidade['computadores']+produtos_quantidade['robôs']+produtos_quantidade['DNA animal modificado']
 carga_maxima = 5
 # mapa para facilitar localização no espaço
 #####################################################
@@ -475,7 +490,7 @@ def comercio(ind_p):
             if quantidade_produto <= preco_compra[lote_desejado-1][2] and preco_compra[lote_desejado-1][2]-quantidade_produto >= 0:
                 produtos_quantidade_teste = produtos_quantidade.copy()
                 produtos_quantidade_teste[preco_compra[lote_desejado-1][0]] = quantidade_produto
-                carga_atual_teste = produtos_quantidade_teste["comida"]+ produtos_quantidade_teste["minérios"]
+                carga_atual_teste = produtos_quantidade["comida"]+ produtos_quantidade["minérios"]+produtos_quantidade['têxteis']+produtos_quantidade['artigos médicos']+produtos_quantidade['armas']+produtos_quantidade['computadores']+produtos_quantidade['robôs']+produtos_quantidade['DNA animal modificado']
                 valor_creditos = quantidade_produto*preco_compra[lote_desejado-1][1]
                 print(f'\033[0;1;43mValor total: {valor_creditos}\033[m')
                 #
@@ -513,6 +528,209 @@ def comercio(ind_p):
     time.sleep(6.0)
     os.system('cls')
     interface_terminal_nave()
+# temporizador
+def temporizador(fim):
+    sprite1 = r'''        
+        _____
+     __|  ___|
+   _|  __|
+  |  _|\
+_| _| \ \
+| |    \ \
+|_|     \ \
+         \ \
+          |__|
+
+    '''
+    sprite2 = r'''
+     ______
+ ___/ _____ \___
+/____/ | | \____\
+       | |
+       | |
+       | |
+       | |
+      |___|
+
+'''
+    sprite3 = r'''
+ _____
+|___  |__
+    |__  |__
+      /|_  |__
+     / / |__  |
+    / /     | |
+   / /      |_|
+  / /        
+|__|
+    '''
+    momento_rotacao = 1
+    momento_picareta = 1
+    for p in range(1,fim):
+        for c in range(0,8):
+            if momento_rotacao == 1:
+                print('\033[33;1;43mextraindo[|]\033[m')
+                momento_rotacao += 1
+                # animação da picareta
+                if momento_picareta == 1:
+                    print(sprite1)
+                    momento_picareta += 1
+                elif momento_picareta == 2:
+                    print(sprite2)
+                    momento_picareta += 1
+                elif momento_picareta == 3:
+                    print(sprite3)
+                    momento_picareta = 1
+                time.sleep(0.5)
+                os.system('cls')
+            elif momento_rotacao == 2:
+                print('\033[33;1;43mextraindo[/]\033[m')
+                momento_rotacao+= 1
+                # animação da picareta
+                if momento_picareta == 1:
+                    print(sprite1)
+                    momento_picareta += 1
+                elif momento_picareta == 2:
+                    print(sprite2)
+                    momento_picareta += 1
+                elif momento_picareta == 3:
+                    print(sprite3)
+                    momento_picareta = 1
+                time.sleep(0.5)
+                os.system('cls')
+            elif momento_rotacao == 3:
+                print('\033[33;1;43mextraindo[-]\033[m')
+                momento_rotacao+= 1
+                # animação da picareta
+                if momento_picareta == 1:
+                    print(sprite1)
+                    momento_picareta += 1
+                elif momento_picareta == 2:
+                    print(sprite2)
+                    momento_picareta += 1
+                elif momento_picareta == 3:
+                    print(sprite3)
+                    momento_picareta = 1
+                time.sleep(0.5)
+                os.system('cls')
+            elif momento_rotacao == 4:
+                print('\033[33;1;43mextraindo[\]\033[m')
+                momento_rotacao+=1
+                # animação da picareta
+                if momento_picareta == 1:
+                    print(sprite1)
+                    momento_picareta += 1
+                elif momento_picareta == 2:
+                    print(sprite2)
+                    momento_picareta += 1
+                elif momento_picareta == 3:
+                    print(sprite3)
+                    momento_picareta = 1
+                time.sleep(0.5)
+                os.system('cls')
+            elif momento_rotacao == 5:
+                print('\033[33;1;43mextraindo[|]\033[m')
+                momento_rotacao+=1
+                # animação da picareta
+                if momento_picareta == 1:
+                    print(sprite1)
+                    momento_picareta += 1
+                elif momento_picareta == 2:
+                    print(sprite2)
+                    momento_picareta += 1
+                elif momento_picareta == 3:
+                    print(sprite3)
+                    momento_picareta = 1
+                time.sleep(0.5)
+                os.system('cls')
+            elif momento_rotacao == 6:
+                print('\033[33;1;43mextraindo[/]\033[m')
+                momento_rotacao+=1
+                # animação da picareta
+                if momento_picareta == 1:
+                    print(sprite1)
+                    momento_picareta += 1
+                elif momento_picareta == 2:
+                    print(sprite2)
+                    momento_picareta += 1
+                elif momento_picareta == 3:
+                    print(sprite3)
+                    momento_picareta = 1
+                time.sleep(0.5)
+                os.system('cls')
+            elif momento_rotacao == 7:
+                print('\033[33;1;43mextraindo[-]\033[m')
+                momento_rotacao+=1
+                # animação da picareta
+                if momento_picareta == 1:
+                    print(sprite1)
+                    momento_picareta += 1
+                elif momento_picareta == 2:
+                    print(sprite2)
+                    momento_picareta += 1
+                elif momento_picareta == 3:
+                    print(sprite3)
+                    momento_picareta = 1
+                time.sleep(0.5)
+                os.system('cls')
+            elif momento_rotacao == 8:
+                print('\033[33;1;43mextraindo[\]\033[m')
+                momento_rotacao+=1
+                # animação da picareta
+                if momento_picareta == 1:
+                    print(sprite1)
+                    momento_picareta += 1
+                elif momento_picareta == 2:
+                    print(sprite2)
+                    momento_picareta += 1
+                elif momento_picareta == 3:
+                    print(sprite3)
+                    momento_picareta = 1
+                time.sleep(0.5)
+                os.system('cls')
+            elif momento_rotacao == 9:
+                print('\033[33;1;43mextraindo[|]\033[m')
+                momento_rotacao+=1
+                # animação da picareta
+                if momento_picareta == 1:
+                    print(sprite1)
+                    momento_picareta += 1
+                elif momento_picareta == 2:
+                    print(sprite2)
+                    momento_picareta += 1
+                elif momento_picareta == 3:
+                    print(sprite3)
+                    momento_picareta = 1
+                time.sleep(0.5)
+                os.system('cls')
+                momento_rotacao = 1
+# função para mineração
+def mineracao(ind_asteroides):
+    global combustivel,RaioAtr,camera_posicao,mov,carga_atual,carga_maxima
+    massa_asteroide = 3. * (4.1887902047 * (RaioAtr[ind_asteroides]) ** 3)
+    print(f'\033[0;1;42mNome do asteroide:{nomeAtr[ind_asteroides]}\033[m')
+    print(f'\033[0;1;45mRaio do asteroide: {RaioAtr[ind_asteroides]:.1f}\033[m')
+    print(f'\033[0;1;44mMassa do asteroide: {massa_asteroide}\033[m')
+    print(f'\033[0;1;43mTipo do material do asteroide: {materialAtr[ind_asteroides]}\033[m')
+    # MINERAÇÃO
+    confirma_extracao = str(input('Deseja extrair minérios do asteroide(S/N): ')).upper()
+    if confirma_extracao == 'S':
+        quantidade = int(input('Deseja extrair quanto: '))
+        if carga_atual+quantidade <= carga_maxima:
+            temporizador(quantidade*5)
+            produtos_quantidade['minérios'] += quantidade
+            carga_atual = produtos_quantidade["comida"] + produtos_quantidade["minérios"] + produtos_quantidade[
+                'têxteis'] + produtos_quantidade['artigos médicos'] + produtos_quantidade['armas'] + \
+                                produtos_quantidade['computadores'] + produtos_quantidade['robôs'] + \
+                                produtos_quantidade['DNA animal modificado']
+    #
+    time.sleep(6.0)
+    os.system('cls')
+    # retira a nave de perto
+    mov = False
+    vetor_saida = lvn.divide_vetores(lvn.subtrai_vetores(posAtr[ind_asteroides], camera_posicao), [2, 2, 2])
+    camera_posicao = lvn.subtrai_vetores(camera_posicao, vetor_saida)
+    interface_terminal_nave()
 ################################################################################################
 # gravidade(aplica a gravidade)
 def gravidade(pos, raio):
@@ -531,6 +749,21 @@ def gravidade(pos, raio):
 
 #
 # colisão
+# função para colisão de asteroides
+def colisao_asteroides():
+    global camera_posicao,posAtr,RaioAtr,velocidade_nave
+    colisao =True
+    for pos0,posu in enumerate(posAtr):
+        # decide qual a verificação de colisão segundo a orientação da nave em relação ao asteroide
+        if math.sqrt((posu[0] - camera_posicao[0]) ** 2 + (posu[1] - camera_posicao[1]) ** 2 + (
+                posu[2] - camera_posicao[2]) ** 2) <= RaioAtr[pos0]:
+            if velocidade_nave > 10.0:
+                colisao = False
+            elif velocidade_nave <= 10.0:
+                mineracao(pos0)
+            break
+    return colisao
+# função para colisão
 def colisao(pos_player, pos_astro, raio):
     retr = True
     if (math.sqrt((pos_astro[0] -pos_player[0]) ** 2 + (pos_astro[1] -pos_player[1]) ** 2 + (
@@ -549,8 +782,10 @@ def colisaoM(pos_player, pos_atros, raios,comercio_ativ=False):
         if pros == False and velocidade_nave > 10.0:
             break
         elif pros == False and velocidade_nave <= 10.0 and comercio_ativ == True:
+            # retira a nave de perto
             vetor_saida = lvn.divide_vetores(lvn.subtrai_vetores(c,pos_player),[2,2,2])
             camera_posicao = lvn.subtrai_vetores(pos_player,vetor_saida)
+            #
             comercio(pos0)
             mov = False
             pros=True
@@ -804,7 +1039,7 @@ def init(vertices,faces):
             cor_fragmento = vec4(fragmento_cor+difusa,.1);
         }
         if (tipo_astro.x == 4) {
-            cor_fragmento = vec4(fragmento_cor,.20);
+            cor_fragmento = vec4(fragmento_cor+vec3(.20,0,0),.20);
         }
         if (tipo_astro.x == 3) {
             cor_fragmento = vec4(fragmento_cor,1.);
@@ -1078,7 +1313,7 @@ def desenha_visualizador():
 # função central
 def main():
     global mov, camera_posicao,propulsor,combustivel,quadrante_atual,medida_chunk,vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, posE, raiosE\
-        , posSN, raiosSN,nomeP,carga_atual, nome_sistema_planetario,nomeE,especieP,populacaoP,instancia_principal,raiosAt,colisao_atmosfera
+        , posSN, raiosSN,nomeP,carga_atual, nome_sistema_planetario,nomeE,especieP,populacaoP,instancia_principal,raiosAt,colisao_atmosfera,posAtr,RaioAtr,nomeAtr,materialAtr
 
     # atributos
     # pos,cor,normal,translação(vetor),tipo do vértice
@@ -1111,12 +1346,14 @@ def main():
         gravidade(posSN,raiosSN)
         # trata a carga
         carga_atual = produtos_quantidade["comida"] + produtos_quantidade["minérios"]
-        # colisão
+        # colisões
         if colisaoM(camera_posicao, posP, raiosP,True) == False:
             break
         if colisaoM(camera_posicao,posSN,raiosSN) == False:
             break
         if colisaoM(camera_posicao, posE, raiosE) == False:
+            break
+        if colisao_asteroides() == False:
             break
         if colisaoM(camera_posicao, posP,raiosAt) == False and colisao_atmosfera == '':
             colisao_atmosfera = '\033[0;1;41mADENTRANDO ATMOSFERA\033[m'
@@ -1126,6 +1363,7 @@ def main():
             colisao_atmosfera = ''
             os.system('cls')
             interface_terminal_nave()
+
         # movimentação
         if mov == True and combustivel > 0:
             if propulsor == 1:
@@ -1147,7 +1385,12 @@ def main():
         if quadrante_novo != [int(quadrante_atual[0]),int(quadrante_atual[1]),int(quadrante_atual[2])]:
             pos_estrela = lvn.soma_vetores([0, 0, 0],lvn.multiplica_vetores(quadrante_novo,[medida_chunk, medida_chunk, medida_chunk]))
             quadrante_atual = quadrante_novo[:]
-            vertices= faces= quantidade_vertices= quantidade_faces= posP= raiosP= posE= raiosE= posSN= raiosSN= nomeP = especieP =populacaoP,raiosAt= []
+            vertices= faces= quantidade_vertices= quantidade_faces= posP= raiosP= posE= raiosE= posSN= raiosSN= nomeP = especieP =populacaoP= []
+            # asteroides
+            posAtr = []
+            RaioAtr = []
+            nomeAtr = []
+            materialAtr = []
             instancia_principal = random.Random(int(quadrante_atual[0]) + int(quadrante_atual[1]) + int(quadrante_atual[2]))
             # utiliza a função inicial
             vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, nomeP, posE, raiosE, posSN, raiosSN, nomeE, especieP, populacaoP = gera_dados(
