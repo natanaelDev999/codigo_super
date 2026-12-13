@@ -29,12 +29,15 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP,
 
     coluna = 0
     linha = 0
-    if tipo[0] != 6:
+    if tipo[0] != 6 and tipo[0] != 7:
         coluna = 30
         linha = 30
     else:
         coluna = 10
         linha = 10
+        if tipo[0] == 7:
+            coluna = 5
+            linha = 5
     # esfera
     for c in range(cont):
         pos = posA[c]
@@ -67,6 +70,10 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP,
                     x_m = instancia_principal.random()*1000
                     y_m = instancia_principal.random()*1000
                     z_m = instancia_principal.random()*1000
+                elif tipo[0] == 7:
+                    x_m = instancia_principal.random() / 2
+                    y_m = instancia_principal.random() / 2
+                    z_m = instancia_principal.random() / 2
                 else:
                     x_m = instancia_principal.random() / 100
                     y_m = instancia_principal.random() / 100
@@ -100,6 +107,13 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP,
                                          cor[2],
                                          normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
                                          pos[0] - x_m*2, pos[1] - y_m*2, pos[2] - z_m*2, tipo[0], tipo[1], tipo[2]])
+                    elif tipo[0] == 7:
+                        vertices.append([x2 + x_m, y2 + y_m, z2 + z_m,
+                                         cor[0],
+                                         cor[1],
+                                         cor[2],
+                                         normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
+                                         pos[0], pos[1], pos[2], tipo[0], tipo[1],tipo[2]])
                     else:
                         vertices.append([x2, y2, z2,
                                          cor[0] + x_m * .75,
@@ -218,7 +232,26 @@ def gera_especie(instacia):
     return instacia.choice(['felinos', 'crustáceos', 'reptilianos']) + ' ' + instacia.choice(['pretos', 'amarelos', 'brancos']) +' ' + instacia.choice(['encouraçados', 'lisos', 'peludos'])
 def gera_material(instancia):
     return instancia.choice(['condrito','pedregoso','metálico'])
-#####################################################
+###################################################
+#        NUVENS DE POEIRA DE POEIRA CÓSMICA
+def gera_dados_poeira_cosmica(pos_estrela,inicio):
+    global posNuvemPoeira,raiosNuvemPoeira,corNuvemPoeira
+    instancia_nuvems = random.Random()
+    # informações das nuvens
+    for v in range(instancia_nuvems.randint(10,20)):
+        quantidade_nuvens = instancia_nuvems.randint(100,400)
+        pos_nuvem = lvn.soma_vetores(
+            [instancia_nuvems.randint(-100975, 100975), instancia_nuvems.randint(-100975, 100975),
+             instancia_nuvems.randint(-100975, 100975)], pos_estrela)
+        for c in range(quantidade_nuvens):
+            posNuvemPoeira.append(lvn.soma_vetores(pos_nuvem,[instancia_nuvems.randint(30000,40000)+c+instancia_nuvems.choice([50,25,25,25,75]),
+                                                              instancia_nuvems.randint(30000,40000)+c*instancia_nuvems.choice([50,25,25,25,75]),
+                                                              instancia_nuvems.randint(30000,40000)+c*50]))
+            raiosNuvemPoeira.append(random.randint(100,500))
+            corNuvemPoeira.append([random.uniform(0.4,0.7),random.uniform(0.4,0.7),random.uniform(0.4,0.7)])
+    dados_nuvem = cria_esfera(raiosNuvemPoeira,posNuvemPoeira,len(posNuvemPoeira),[],corNuvemPoeira,[],inicio,[7,7,7],[],False)
+    return [dados_nuvem[0],dados_nuvem[1]]
+###################################################
 #                    ASTEROIDES
 def gera_posicao_asteroides(posEstrela,inicio):
     global posAtr,RaioAtr,nomeAtr,materialAtr
@@ -233,13 +266,13 @@ def gera_posicao_asteroides(posEstrela,inicio):
         # Instância para cada asteroide(atualização)
         # informações do asteroide
         instancia_asteroide = random.Random()
-        pos_asteroide = lvn.soma_vetores([instancia_asteroide.randint(-100975,100975),instancia_asteroide.randint(-100975,100975),instancia_asteroide.randint(-100975,100975)],posEstrela)
+        pos_asteroide = lvn.soma_vetores([instancia_asteroide.randint(-200975,200975),instancia_asteroide.randint(-200975,200975),instancia_asteroide.randint(-200975,200975)],posEstrela)
         tamanho_asteroide =instancia_asteroide.randint(50,900)
         nome_asteroide = gera_nome(instancia_asteroide)
         material_asteroide = gera_material(instancia_asteroide)
         pos_asteroides.append(pos_asteroide)
-        cor_asteroides.append([0.20+instancia_asteroide.uniform(0.1,0.2),0.2+instancia_asteroide.uniform(0.1,0.2),
-                               0.2+instancia_asteroide.uniform(0.1,0.2)])
+        cor_asteroides.append([0.20+instancia_asteroide.uniform(0.3,0.5),0.2+instancia_asteroide.uniform(0.3,0.5),
+                               0.2+instancia_asteroide.uniform(0.3,0.5)])
         tamanho_asteroides.append(tamanho_asteroide)
         # dados para colisão, e mineração
         posAtr.append(pos_asteroide)
@@ -255,6 +288,10 @@ posAtr=[]
 RaioAtr=[]
 nomeAtr = []
 materialAtr = []
+# nuvens de poeira cósmica
+posNuvemPoeira = []
+raiosNuvemPoeira = []
+corNuvemPoeira = []
 # nome da estrela
 nomeE =''
 # síbalas para criação de nome para os planetas e estrelas
@@ -1016,6 +1053,9 @@ def init(vertices,faces):
     // função inicial
     void main(){
         // comandos e declarações da função inicial
+        if (tipo_astro.x == 7) {
+            cor_fragmento = vec4(fragmento_cor,.3);
+        }
         if (tipo_astro.x == 6) {
         // CÁLCULOS DE ILUMINAÇÃO
 
@@ -1267,9 +1307,11 @@ def gera_dados(pos_estrela):
     )
     # asteroides
     asteroides_dados = gera_posicao_asteroides(pos_estrela, len(planetas_dados[0]+satelites_dados[0]+estrelas_dados[0]+estrelas_dados_brilho[0]+planetas_atmosfera[0]))
+    # nuvens de poeira cósmica
+    poeira_dados = gera_dados_poeira_cosmica(pos_estrela, len(planetas_dados[0]+satelites_dados[0]+estrelas_dados[0]+estrelas_dados_brilho[0]+planetas_atmosfera[0]+asteroides_dados[0]))
     #
-    dados = [planetas_dados[0] + satelites_dados[0] + estrelas_dados[0] + estrelas_dados_brilho[0]+planetas_atmosfera[0]+asteroides_dados[0],
-             planetas_dados[1] + satelites_dados[1] + estrelas_dados[1] + estrelas_dados_brilho[1]+planetas_atmosfera[1]+asteroides_dados[1]]
+    dados = [planetas_dados[0] + satelites_dados[0] + estrelas_dados[0] + estrelas_dados_brilho[0]+planetas_atmosfera[0]+asteroides_dados[0]+poeira_dados[0],
+             planetas_dados[1] + satelites_dados[1] + estrelas_dados[1] + estrelas_dados_brilho[1]+planetas_atmosfera[1]+asteroides_dados[1]+poeira_dados[1]]
     vertices = dados[0]
     faces = dados[1]
 
