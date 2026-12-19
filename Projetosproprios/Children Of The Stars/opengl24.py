@@ -20,7 +20,23 @@ import LibraryVectorNatan as lvn
 import os
 # biblioteca para tempo
 import time
+# biblioteca para música
+import pygame
+# biblioteca para criação e manipulação de threads
+import threading
+# biblioteca para uso de json
+import json
 
+#música
+def musica():
+    pygame.init()
+    pygame.mixer.music.load('music_opengl24.mp3')
+    pygame.mixer.music.play(-1)
+    pygame.event.wait()
+def toca_musica_fundo():
+    thread1 = threading.Thread(target=musica,daemon=True)
+    thread1.start()
+#
 def cria_esfera(raioA, posA, cont, raioCorP, corP,
                 ativ, ini: int, tipo, angAnel,totNAneis=False):
     global instancia_principal
@@ -67,9 +83,9 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP,
                     y_m = instancia_principal.random()/2
                     z_m = instancia_principal.random()/2
                 elif tipo[0] == 6:
-                    x_m = instancia_principal.random()*1000
-                    y_m = instancia_principal.random()*1000
-                    z_m = instancia_principal.random()*1000
+                    x_m = instancia_principal.random()*100000
+                    y_m = instancia_principal.random()*100000
+                    z_m = instancia_principal.random()*100000
                 elif tipo[0] == 7:
                     x_m = instancia_principal.random() / 2
                     y_m = instancia_principal.random() / 2
@@ -78,51 +94,48 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP,
                     x_m = instancia_principal.random() / 100
                     y_m = instancia_principal.random() / 100
                     z_m = instancia_principal.random() / 100
-
                 # n = ((p - 10)*c)*(-1) cálculo para adquirir a normal de um vértice de uma esfera
                 # fórmula acima minha
-                if j != linha+1:
-                    # fórmula que encontrei abaixo
-                    normal = lvn.multiplica_vetores([x2,y2,z2],[tamanhoInv,tamanhoInv,tamanhoInv])
-                    if tipo[0] == 1:
-                        if (x2 **2) + (y2 **2) + (z2**2) > raio**2:
-                            vertices.append([x2, y2, z2,
-                                             cor[0] + (x_m/2)*.75,
-                                             cor[1] + (y_m/2)*.75,
-                                             cor[2] + (z_m/2)*.75,
+                # fórmula que encontrei abaixo
+                normal = lvn.multiplica_vetores([x2, y2, z2], [tamanhoInv, tamanhoInv, tamanhoInv])
+                if tipo[0] == 1:
+                    if (x2 ** 2) + (y2 ** 2) + (z2 ** 2) > raio ** 2:
+                        vertices.append([x2, y2, z2,
+                                            cor[0] + (x_m / 2) * .75,
+                                            cor[1] + (y_m / 2) * .75,
+                                             cor[2] + (z_m / 2) * .75,
                                              normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
                                              pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
-                        else:
-                            vertices.append([x2, y2, z2,
+                    else:
+                        vertices.append([x2, y2, z2,
                                              cor[0] + x_m * .75,
                                              cor[1] + y_m * 2.75,
                                              cor[2] + z_m * 1.75,
                                              normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
                                              pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
-                    #
-                    elif tipo[0] == 6:
-                        vertices.append([x2+x_m, y2+y_m, z2+z_m,
+                #
+                elif tipo[0] == 6:
+                    vertices.append([x2 + x_m, y2 + y_m, z2 + z_m,
                                          cor[0],
                                          cor[1],
                                          cor[2],
                                          normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
-                                         pos[0] - x_m*2, pos[1] - y_m*2, pos[2] - z_m*2, tipo[0], tipo[1], tipo[2]])
-                    elif tipo[0] == 7:
-                        vertices.append([x2 + x_m, y2 + y_m, z2 + z_m,
+                                         pos[0] - x_m * 2, pos[1] - y_m * 2, pos[2] - z_m * 2, tipo[0], tipo[1],
+                                         tipo[2]])
+                elif tipo[0] == 7:
+                    vertices.append([x2 + x_m, y2 + y_m, z2 + z_m,
                                          cor[0],
                                          cor[1],
                                          cor[2],
                                          normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
-                                         pos[0], pos[1], pos[2], tipo[0], tipo[1],tipo[2]])
-                    else:
-                        vertices.append([x2, y2, z2,
+                                         pos[0], pos[1], pos[2], tipo[0], tipo[1], tipo[2]])
+                else:
+                    vertices.append([x2, y2, z2,
                                          cor[0] + x_m * .75,
                                          cor[1] + y_m * .75,
                                          cor[2] + z_m * .75,
                                          normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
                                          pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
-                else:
-                    vertices.append(vertices[inicio+1])
                 # vertices.append([x2, y2, z2,
                 #                  0,
                 #                  0.75 + y_m,
@@ -239,15 +252,15 @@ def gera_dados_poeira_cosmica(pos_estrela,inicio):
     instancia_nuvems = random.Random()
     # informações das nuvens
     for v in range(instancia_nuvems.randint(10,20)):
-        quantidade_nuvens = instancia_nuvems.randint(100,400)
+        quantidade_nuvens = instancia_nuvems.randint(200,600)
         pos_nuvem = lvn.soma_vetores(
             [instancia_nuvems.randint(-100975, 100975), instancia_nuvems.randint(-100975, 100975),
              instancia_nuvems.randint(-100975, 100975)], pos_estrela)
         for c in range(quantidade_nuvens):
-            posNuvemPoeira.append(lvn.soma_vetores(pos_nuvem,[instancia_nuvems.randint(30000,40000)+c+instancia_nuvems.choice([50,25,25,25,75]),
-                                                              instancia_nuvems.randint(30000,40000)+c*instancia_nuvems.choice([50,25,25,25,75]),
-                                                              instancia_nuvems.randint(30000,40000)+c*50]))
-            raiosNuvemPoeira.append(random.randint(100,500))
+            posNuvemPoeira.append(lvn.soma_vetores(pos_nuvem,[instancia_nuvems.randint(-30000,30000)+c+instancia_nuvems.choice([50,25,75,75,75]),
+                                                              instancia_nuvems.randint(-30000,30000)+c*instancia_nuvems.choice([50,25,25,25,75]),
+                                                              instancia_nuvems.randint(-30000,30000)+c*50]))
+            raiosNuvemPoeira.append(random.randint(200,700))
             corNuvemPoeira.append([random.uniform(0.4,0.7),random.uniform(0.4,0.7),random.uniform(0.4,0.7)])
     dados_nuvem = cria_esfera(raiosNuvemPoeira,posNuvemPoeira,len(posNuvemPoeira),[],corNuvemPoeira,[],inicio,[7,7,7],[],False)
     return [dados_nuvem[0],dados_nuvem[1]]
@@ -261,7 +274,7 @@ def gera_posicao_asteroides(posEstrela,inicio):
     cor_asteroides = []
     tamanho_asteroides = []
     #
-    quant = instancia_asteroides.randint(20,60)
+    quant = instancia_asteroides.randint(100,150)
     for a in range(quant):
         # Instância para cada asteroide(atualização)
         # informações do asteroide
@@ -301,6 +314,7 @@ silabas = ['va','ve','vi','vo','vu','ta','te','ti','to','tu','sa','se','si','so'
 vao_id = 0
 shader_program_id = 0
 camera_visao = None
+campo_visao = 50
 # endereço de informs
 id_uniform_projecao = 0
 id_uniform_cor_luz = 0
@@ -311,6 +325,8 @@ angulo_x = 0
 angulo_z = 0
 # chunks
 medida_chunk = 350000
+# jogo
+jogo_ativo = True
 # nave
 camera_posicao = pyrr.Vector3([0.0, 0.0,175_000])
 camera_cima = pyrr.Vector3([0.0, 1.0, 0.0])
@@ -322,6 +338,7 @@ yaw = -90
 mov = False
 propulsor = -1
 quadrante_atual = camera_posicao / pyrr.Vector3([medida_chunk,medida_chunk,medida_chunk])
+dinheiro_banco = 0
 # nome do sistema planetário atual
 instancia_principal = random.Random(quadrante_atual[0]+quadrante_atual[1]+quadrante_atual[2])
 nome_sistema_planetario = gera_nome(instancia_principal)
@@ -366,7 +383,7 @@ mapa_clusteriana = [[1,1,0,1,0,0,0,1,0,0],
                     [1,0,0,0,0,0,0,0,0,1]]
 #Visualização da região Clusteriana da galáxia de Sextariam
 def visualiza_clusteriana():
-    global mapa_clusteriana,quadrante_atual,medida_chunk,camera_posicao,combustivel
+    global mapa_clusteriana,quadrante_atual,medida_chunk,camera_posicao,combustivel,quadrante_atual
     os.system('cls')
     print('\033[0;1;45m Galáxia de Sextariam\033[m')
     print('\033[0;1;43m  Região de Clusteriana\033[m')
@@ -387,7 +404,7 @@ def visualiza_clusteriana():
         if mapa_clusteriana[y_sistema-1][x_sistema-1] == 1:
             distancia_sistema = math.sqrt((quadrante_atual[0]-x_sistema)**2+(quadrante_atual[2]-y_sistema)**2)
             print(f'\033[0;1;43mDistância: {round(distancia_sistema,2)} anos-luz;\033[0;1;45mCombustível necessário: {round(distancia_sistema*10,2)}\033[m')
-            if round(distancia_sistema*10,2) <= combustivel:
+            if round(distancia_sistema*10,2) <= combustivel and y_sistema != quadrante_atual[2] and x_sistema != quadrante_atual[0]:
                 confirma_teleporte = str(input('Combustível suficiente;Deseja fazer o teletransporte?[S/N]: ')).upper()
                 if confirma_teleporte == 'S':
                     mov_y = y_sistema*medida_chunk
@@ -494,7 +511,7 @@ def cria_precos(pos_p):
     return precos_compra
 # função para comércio
 def comercio(ind_p):
-    global combustivel,combustivel_maximo,creditos,produtos_quantidade,carga_atual,populacaoP
+    global combustivel,combustivel_maximo,creditos,produtos_quantidade,carga_atual,populacaoP,dinheiro_banco
     # preço dos produtos
     preco_compra = cria_precos(posP[ind_p])
     # limpa terminal
@@ -560,7 +577,21 @@ def comercio(ind_p):
     if roubo == 1:
         print('\033[0;1;41mVocê foi roubado!\033[m')
         creditos -= int(creditos/10)
-    #
+    # sistema de banco
+    print('\033[33;1;42m---- BANCO REPUBLICANO ----\033[m')
+    print(f'\033[0;1;43mDinheiro no banco: {dinheiro_banco}\033[m')
+    retirar = str(input('Deseja retirar algum dinheiro do banco?[s/n]: ')).upper()
+    if retirar == 'S':
+        quantidade = int(input('Quantos créditos?: '))
+        if quantidade <= dinheiro_banco:
+            creditos += quantidade
+            dinheiro_banco -= quantidade
+    inserir = str(input('Deseja guardar algum dinheiro no banco?[s/n]: ')).upper()
+    if inserir == 'S':
+        quantidade = int(input('Quantos créditos?: '))
+        if quantidade <=creditos:
+            dinheiro_banco += quantidade
+            creditos -= quantidade
     #
     time.sleep(6.0)
     os.system('cls')
@@ -593,7 +624,7 @@ _| _| \ \
     sprite3 = r'''
  _____
 |___  |__
-    |__  |__
+    |__  |_
       /|_  |__
      / / |__  |
     / /     | |
@@ -915,7 +946,102 @@ def key_callback(window, key, scancode, action, mods):
             interface_terminal_nave()
             camera_posicao +=64000 * camera_frente
             combustivel -= 25
+    # configurações
+    elif key == glfw.KEY_ESCAPE and action == 1:
+        configuracoes()
+        interface_terminal_nave()
+# salva jogo
+def carrega_json():
+    dados_json = {}
+    with open('jogos.json','r') as arquivo:
+        dados_json = json.load(arquivo)
+    return dados_json
+def descarrega_json(dados_json):
+    with open('jogos.json','w') as arquivo:
+        json.dump(dados_json,arquivo)
+# funções principais
+def salva_jogo():
+    global camera_posicao,camera_cima,velocidade_nave,max_velocidade,peso_nave,pitch,yaw,mov,propulsor,quadrante_atual,dinheiro_banco,instancia_principal,nome_sistema_planetario,combustivel,combustivel_maximo
+    global creditos,colisao_atmosfera,produtos_quantidade,carga_atual,carga_maxima,jogo_ativo
+    dados_json = carrega_json()
+    if len(dados_json) > 0 and dados_json['jogo']['JogoAtivo'] == True:
+        return
+    #
+    dados_json = {}
+    # estrutura
+    dados_json[f'jogo'] = {
+        "CameraPos": [camera_posicao[0], camera_posicao[1], camera_posicao[2]],
+        "Velocidade": velocidade_nave,
+        "VelocidadeMax": max_velocidade,
+        "PesoNave": peso_nave,
+        "Pitch": pitch,
+        "Yaw": yaw,
+        "Mov": mov,
+        "Propulsor": propulsor,
+        "QuadranteAtual": quadrante_atual,
+        "DinheiroBanco": dinheiro_banco,
+        "NomeSistemaPlanetario": nome_sistema_planetario,
+        "Combustivel": combustivel,
+        "CombustivelMaximo": combustivel_maximo,
+        "Creditos": creditos,
+        "ColisaoAtmosfera": colisao_atmosfera,
+        "ProdutosQuantidade": produtos_quantidade,
+        "CargaAtual": carga_atual,
+        "CargaMaxima": carga_maxima,
+        "JogoAtivo": jogo_ativo,
+    }
+    descarrega_json(dados_json)
+def carrega_jogo():
+    global camera_posicao, camera_cima, velocidade_nave, max_velocidade, peso_nave, pitch, yaw, mov, propulsor, quadrante_atual, dinheiro_banco, instancia_principal, nome_sistema_planetario, combustivel, combustivel_maximo
+    global creditos, colisao_atmosfera, produtos_quantidade, carga_atual, carga_maxima,jogo_ativo
+    dados_json = carrega_json()
+    # carrega dados
+    if dados_json['jogo']['JogoAtivo'] == True:
+        camera_posicao = dados_json['jogo']['CameraPos']
+        velocidade_nave = dados_json['jogo']['Velocidade']
+        max_velocidade = dados_json['jogo']['VelocidadeMax']
+        peso_nave = dados_json['jogo']['PesoNave']
+        pitch = dados_json['jogo']['Pitch']
+        yaw = dados_json['jogo']['Yaw']
+        mov = dados_json['jogo']['Mov']
+        propulsor = dados_json['jogo']['Propulsor']
+        quadrante_atual = dados_json['jogo']['QuadranteAtual']
+        dinheiro_banco = dados_json['jogo']['DinheiroBanco']
+        nome_sistema_planetario = dados_json['jogo']['NomeSistemaPlanetario']
+        combustivel = dados_json['jogo']['Combustivel']
+        combustivel_maximo = dados_json['jogo']['CombustivelMaximo']
+        creditos = dados_json['jogo']['Creditos']
+        colisao_atmosfera = dados_json['jogo']['ColisaoAtmosfera']
+        produtos_quantidade = dados_json['jogo']['ProdutosQuantidade']
+        carga_atual = dados_json['jogo']['CargaAtual']
+        carga_maxima = dados_json['jogo']['CargaMaxima']
+        jogo_ativo = dados_json['jogo']['JogoAtivo']
 
+# configurações
+def configuracoes():
+    global campo_visao
+    os.system('cls')
+    print('\033[34;1;47m        CONFIGURAÇÕES        \033[m')
+    print('\033[0;1;33m1) para alterar no FOV\033[m')
+    escolha = int(input('Deseja alterar o que?(999 para passar): '))
+    if escolha != 999:
+        if escolha == 1:
+            print(f'\033[0;1;33mCampo visão:{campo_visao}\033[m')
+            quantidade_nova = int(input('Qual o novo campo de visão: '))
+            campo_visao = quantidade_nova
+    print('\033[33;1;42m         SALVAR JOGO        \033[m')
+    salva = str(input('Deseja salvar o jogo?: ')).upper()
+    if salva == 'S':
+        salva_jogo()
+        print('\033[0;1;43mSALVANDO JOGO ATUAL\033[m')
+    #
+    carrega = str(input('Deseja carregar o jogo anterior?: ')).upper()
+    if carrega == 'S':
+        carrega_jogo()
+        print('\033[0;1;43mCARREGANDO JOGO ANTERIOR\033[m')
+    #
+    time.sleep(6)
+    os.system('cls')
 # função para interface de produtos
 def interface_terminal_produtos():
     global produtos_quantidade
@@ -1054,7 +1180,7 @@ def init(vertices,faces):
     void main(){
         // comandos e declarações da função inicial
         if (tipo_astro.x == 7) {
-            cor_fragmento = vec4(fragmento_cor,.3);
+            cor_fragmento = vec4(fragmento_cor,.2);
         }
         if (tipo_astro.x == 6) {
         // CÁLCULOS DE ILUMINAÇÃO
@@ -1065,7 +1191,7 @@ def init(vertices,faces):
             float diff = max(dot(normal, direcao_luz), 0.0);
             vec3 difusa = diff * vec3(1.0f, 1.0f, 1.0f);
         
-            cor_fragmento = vec4(fragmento_cor*difusa*1.5,1.);
+            cor_fragmento = vec4((fragmento_cor*difusa*1.5)/2,1.);
         }
         if (tipo_astro.x == 5) {
             // CÁLCULOS DE ILUMINAÇÃO
@@ -1192,7 +1318,7 @@ def init(vertices,faces):
 
 # função para desenho
 def render(pos_luz,quantidade_faces,quantidade_vertices):
-    global vao_id, shader_program_id, camera_visao, id_uniform_cor_luz, angulo_y, angulo_x, camera_posicao, camera_frente, camera_cima,angulo_z
+    global vao_id, shader_program_id, camera_visao, id_uniform_cor_luz, angulo_y, angulo_x, camera_posicao, camera_frente, camera_cima,angulo_z,campo_visao
     # limpa a tela utilizando junto, o z-buffer
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
 
@@ -1220,7 +1346,7 @@ def render(pos_luz,quantidade_faces,quantidade_vertices):
 
     aspect_ratio = 600 / 600
     # matrizes
-    projecao = pyrr.matrix44.create_perspective_projection_matrix(50.0, aspect_ratio, 1, 60000000.0)
+    projecao = pyrr.matrix44.create_perspective_projection_matrix(campo_visao, aspect_ratio, 1, 80000000.0)
     model_y = pyrr.matrix44.create_from_x_rotation(math.radians(angulo_x))
     model_x = pyrr.matrix44.create_from_y_rotation(math.radians(angulo_y))
     model_z = pyrr.matrix44.create_from_z_rotation(math.radians(angulo_z))
@@ -1333,7 +1459,7 @@ def interface_terminal_nave():
 def carrega_planetas_visualizador(posp,pose):
     global visualizador_espacial,medida_chunk
     for c in posp:
-        pos_projetada = lvn.divide_vetores(lvn.subtrai_vetores(pose,c),[medida_chunk,medida_chunk,medida_chunk])
+        pos_projetada = lvn.divide_vetores(lvn.subtrai_vetores(pose,[c[0],c[1],c[2]]),[medida_chunk,medida_chunk,medida_chunk])
         pos_projetada = [pos_projetada[0]-int(pos_projetada[0]),pos_projetada[1]-int(pos_projetada[1]),pos_projetada[2]-int(pos_projetada[2])]
         pos_projetada = lvn.multiplica_vetores(pos_projetada,[10,10,10])
         pos_projetada = [int(pos_projetada[0]),int(pos_projetada[1]),int(pos_projetada[2])]
@@ -1354,8 +1480,9 @@ def desenha_visualizador():
         print('||')
 # função central
 def main():
-    global mov, camera_posicao,propulsor,combustivel,quadrante_atual,medida_chunk,vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, posE, raiosE\
-        , posSN, raiosSN,nomeP,carga_atual, nome_sistema_planetario,nomeE,especieP,populacaoP,instancia_principal,raiosAt,colisao_atmosfera,posAtr,RaioAtr,nomeAtr,materialAtr
+    global mov, camera_posicao,propulsor,combustivel,quadrante_atual,medida_chunk,vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, posE, raiosE \
+        , posSN, raiosSN,nomeP,carga_atual, nome_sistema_planetario,nomeE,especieP,populacaoP,instancia_principal,raiosAt,colisao_atmosfera,posAtr,RaioAtr,nomeAtr,materialAtr\
+        ,posNuvemPoeira,raiosNuvemPoeira,corNuvemPoeira,jogo_ativo
 
     # atributos
     # pos,cor,normal,translação(vetor),tipo do vértice
@@ -1366,7 +1493,7 @@ def main():
     vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP,nomeP, posE, raiosE, posSN, raiosSN ,nomeE,especieP,populacaoP = gera_dados(pos_estrela)
     # cria janela
     glfw.init()
-    window = glfw.create_window(600, 600, "SuperSpace 4", None, None)
+    window = glfw.create_window(600, 600, "Children Of The Stars", None, None)
     # faz entrada de teclado
     glfw.set_key_callback(window, key_callback)
     # utiliza o contexto opengl
@@ -1379,8 +1506,9 @@ def main():
     os.system('cls')
 
     interface_terminal_nave()
+    # música
+    toca_musica_fundo()
     while not glfw.window_should_close(window):
-        # carrega localização no chunk
         # renderiza
         render(pos_estrela,quantidade_faces,quantidade_vertices)
         gravidade(posP, raiosP)
@@ -1390,12 +1518,16 @@ def main():
         carga_atual = produtos_quantidade["comida"] + produtos_quantidade["minérios"]
         # colisões
         if colisaoM(camera_posicao, posP, raiosP,True) == False:
+            jogo_ativo = False
             break
         if colisaoM(camera_posicao,posSN,raiosSN) == False:
+            jogo_ativo = False
             break
         if colisaoM(camera_posicao, posE, raiosE) == False:
+            jogo_ativo = False
             break
         if colisao_asteroides() == False:
+            jogo_ativo = False
             break
         if colisaoM(camera_posicao, posP,raiosAt) == False and colisao_atmosfera == '':
             colisao_atmosfera = '\033[0;1;41mADENTRANDO ATMOSFERA\033[m'
@@ -1421,6 +1553,7 @@ def main():
         # configurações
         glfw.poll_events()
         glfw.swap_buffers(window)
+        # carrega localização no chunk
         # trata quadrante
         quadrante_novo = camera_posicao / pyrr.Vector3([medida_chunk, medida_chunk, medida_chunk])
         quadrante_novo = [int(round(quadrante_novo[0])),int(round(quadrante_novo[1])),int(round(quadrante_novo[2]))]
@@ -1433,11 +1566,20 @@ def main():
             RaioAtr = []
             nomeAtr = []
             materialAtr = []
+            # nuvens de poeira cósmica
+            posNuvemPoeira = []
+            raiosNuvemPoeira = []
+            corNuvemPoeira = []
+            #
             instancia_principal = random.Random(int(quadrante_atual[0]) + int(quadrante_atual[1]) + int(quadrante_atual[2]))
+            nome_sistema_planetario = gera_nome(instancia_principal)
             # utiliza a função inicial
             vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, nomeP, posE, raiosE, posSN, raiosSN, nomeE, especieP, populacaoP = gera_dados(
                 pos_estrela)
             init(vertices, faces)
+    #
+    if jogo_ativo == False:
+        salva_jogo()
     # termina janela
     glfw.terminate()
 

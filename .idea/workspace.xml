@@ -5,7 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="40f19d69-33a2-4c14-82a8-a0754e89c91b" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/Projetosproprios/Children Of The Stars/opengl24.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Projetosproprios/opengl24.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -214,6 +216,7 @@
     &quot;Python.opengl22.executor&quot;: &quot;Run&quot;,
     &quot;Python.opengl23 (1).executor&quot;: &quot;Run&quot;,
     &quot;Python.opengl23.executor&quot;: &quot;Run&quot;,
+    &quot;Python.opengl24 (1).executor&quot;: &quot;Run&quot;,
     &quot;Python.opengl24.executor&quot;: &quot;Run&quot;,
     &quot;Python.p.executor&quot;: &quot;Run&quot;,
     &quot;Python.pandas.executor&quot;: &quot;Run&quot;,
@@ -350,7 +353,7 @@
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   },
   &quot;keyToStringList&quot;: {
@@ -373,11 +376,11 @@
       <recent name="C:\Users\Natan\PycharmProjects\PythonProject1" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
-      <recent name="D:\Nova pasta\arquivos python\Projetosproprios\ProjetosProprios\finanças_projeto" />
+      <recent name="D:\Nova pasta\arquivos python\Projetosproprios\ProjetosProprios\Children Of The Stars" />
       <recent name="D:\Nova pasta\arquivos python\Projetosproprios\ProjetosProprios" />
+      <recent name="D:\Nova pasta\arquivos python\Projetosproprios\ProjetosProprios\finanças_projeto" />
       <recent name="D:\Nova pasta\arquivos python\Projetosproprios\libraryRenderNatan" />
       <recent name="C:\Users\Natan\PycharmProjects\PythonProject1\modularização\mod05" />
-      <recent name="C:\Users\Natan\PycharmProjects\PythonProject1\modularização" />
     </key>
   </component>
   <component name="RunAnythingCache">
@@ -385,32 +388,7 @@
       <command value="project038" />
     </option>
   </component>
-  <component name="RunManager" selected="Python.opengl24">
-    <configuration name="RayTracing2" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="PythonProject1" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/ProjetosProprios" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="DEBUG_JUST_MY_CODE" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="RUN_TOOL" value="" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/ProjetosProprios/RayTracing2.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="true" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
+  <component name="RunManager" selected="Python.opengl24 (1)">
     <configuration default="true" type="PythonConfigurationType" factoryName="Python">
       <module name="PythonProject1" />
       <option name="ENV_FILES" value="" />
@@ -486,6 +464,31 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
+    <configuration name="opengl24 (1)" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="PythonProject1" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/ProjetosProprios/Children Of The Stars" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/ProjetosProprios/Children Of The Stars/opengl24.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="true" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
     <configuration name="opengl24" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="PythonProject1" />
       <option name="ENV_FILES" value="" />
@@ -502,7 +505,7 @@
       <option name="DEBUG_JUST_MY_CODE" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="RUN_TOOL" value="" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/ProjetosProprios/opengl24.py" />
+      <option name="SCRIPT_NAME" value="D:\Nova pasta\arquivos python\Projetosproprios\ProjetosProprios\Children Of The Stars\opengl24.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="true" />
@@ -563,19 +566,19 @@
     </configuration>
     <list>
       <item itemvalue="Python.testeclass" />
-      <item itemvalue="Python.RayTracing2" />
       <item itemvalue="Python.opengl10" />
       <item itemvalue="Python.opengl23" />
+      <item itemvalue="Python.opengl24 (1)" />
       <item itemvalue="Python.opengl24" />
       <item itemvalue="Python.raytracing4" />
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.opengl24 (1)" />
         <item itemvalue="Python.opengl24" />
         <item itemvalue="Python.opengl23" />
         <item itemvalue="Python.opengl10" />
         <item itemvalue="Python.raytracing4" />
-        <item itemvalue="Python.RayTracing2" />
       </list>
     </recent_temporary>
   </component>
