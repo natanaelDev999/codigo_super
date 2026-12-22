@@ -56,7 +56,7 @@ def render():
 
 def main():
     glfw.init()
-    window = glfw.create_window(800,800,"Teste planeta",None,None)
+    window = glfw.create_window(600,600,"Teste planeta",None,None)
     glfw.make_context_current(window)
     glEnable(GL_DEPTH_TEST)
     glDepthFunc(GL_LESS)

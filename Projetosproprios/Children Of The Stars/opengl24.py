@@ -83,13 +83,17 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP,
                     y_m = instancia_principal.random()/2
                     z_m = instancia_principal.random()/2
                 elif tipo[0] == 6:
-                    x_m = instancia_principal.random()*100000
-                    y_m = instancia_principal.random()*100000
-                    z_m = instancia_principal.random()*100000
+                    x_m = instancia_principal.randint(1000,1500)
+                    y_m = instancia_principal.randint(1000,1500)
+                    z_m = instancia_principal.randint(1000,1500)
                 elif tipo[0] == 7:
                     x_m = instancia_principal.random() / 2
                     y_m = instancia_principal.random() / 2
                     z_m = instancia_principal.random() / 2
+                elif tipo[0] == 1:
+                    x_m = instancia_principal.random() * 5000
+                    y_m = instancia_principal.random() * 5000
+                    z_m = instancia_principal.random() * 5000
                 else:
                     x_m = instancia_principal.random() / 100
                     y_m = instancia_principal.random() / 100
@@ -100,19 +104,25 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP,
                 normal = lvn.multiplica_vetores([x2, y2, z2], [tamanhoInv, tamanhoInv, tamanhoInv])
                 if tipo[0] == 1:
                     if (x2 ** 2) + (y2 ** 2) + (z2 ** 2) > raio ** 2:
-                        vertices.append([x2, y2, z2,
-                                            cor[0] + (x_m / 2) * .75,
-                                            cor[1] + (y_m / 2) * .75,
-                                             cor[2] + (z_m / 2) * .75,
-                                             normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
-                                             pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
+                        if i != 30:
+                            vertices.append([x2, y2, z2,
+                                                cor[0] + (x_m / 2) * .75,
+                                                cor[1] + (y_m / 2) * .75,
+                                                 cor[2] + (z_m / 2) * .75,
+                                                 normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
+                                                 pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
+                        else:
+                            vertices.append(vertices[inicio+1])
                     else:
-                        vertices.append([x2, y2, z2,
-                                             cor[0] + x_m * .75,
-                                             cor[1] + y_m * 2.75,
-                                             cor[2] + z_m * 1.75,
-                                             normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
-                                             pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
+                        if i != 30:
+                            vertices.append([x2, y2, z2,
+                                                 cor[0] + x_m * .75,
+                                                 cor[1] + y_m * 2.75,
+                                                 cor[2] + z_m * 1.75,
+                                                 normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
+                                                 pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
+                        else:
+                            vertices.append(vertices[inicio+1])
                 #
                 elif tipo[0] == 6:
                     vertices.append([x2 + x_m, y2 + y_m, z2 + z_m,
@@ -257,9 +267,9 @@ def gera_dados_poeira_cosmica(pos_estrela,inicio):
             [instancia_nuvems.randint(-100975, 100975), instancia_nuvems.randint(-100975, 100975),
              instancia_nuvems.randint(-100975, 100975)], pos_estrela)
         for c in range(quantidade_nuvens):
-            posNuvemPoeira.append(lvn.soma_vetores(pos_nuvem,[instancia_nuvems.randint(-30000,30000)+c+instancia_nuvems.choice([50,25,75,75,75]),
-                                                              instancia_nuvems.randint(-30000,30000)+c*instancia_nuvems.choice([50,25,25,25,75]),
-                                                              instancia_nuvems.randint(-30000,30000)+c*50]))
+            posNuvemPoeira.append(lvn.soma_vetores(pos_nuvem,[instancia_nuvems.randint(-20000,20000)+c+instancia_nuvems.choice([50,25,75,75,75]),
+                                                              instancia_nuvems.randint(-20000,20000)+c*instancia_nuvems.choice([50,25,25,25,75]),
+                                                              instancia_nuvems.randint(-20000,20000)+c*50]))
             raiosNuvemPoeira.append(random.randint(200,700))
             corNuvemPoeira.append([random.uniform(0.4,0.7),random.uniform(0.4,0.7),random.uniform(0.4,0.7)])
     dados_nuvem = cria_esfera(raiosNuvemPoeira,posNuvemPoeira,len(posNuvemPoeira),[],corNuvemPoeira,[],inicio,[7,7,7],[],False)
@@ -309,7 +319,7 @@ corNuvemPoeira = []
 nomeE =''
 # síbalas para criação de nome para os planetas e estrelas
 silabas = ['va','ve','vi','vo','vu','ta','te','ti','to','tu','sa','se','si','so','su','ca','ce','ci','co','cu','vac','vec','voc','c',
-       'a','e','i','o','u','tri','tre','la','le','li','lo','lu','tho','the','r']
+       'a','e','i','o','u','tri','tre','la','le','li','lo','lu','tho','the','r',"'"]
 # variáveis
 vao_id = 0
 shader_program_id = 0
@@ -511,7 +521,7 @@ def cria_precos(pos_p):
     return precos_compra
 # função para comércio
 def comercio(ind_p):
-    global combustivel,combustivel_maximo,creditos,produtos_quantidade,carga_atual,populacaoP,dinheiro_banco
+    global combustivel,combustivel_maximo,creditos,produtos_quantidade,carga_atual,populacaoP,dinheiro_banco,carga_atual
     # preço dos produtos
     preco_compra = cria_precos(posP[ind_p])
     # limpa terminal
@@ -544,7 +554,7 @@ def comercio(ind_p):
             if quantidade_produto <= preco_compra[lote_desejado-1][2] and preco_compra[lote_desejado-1][2]-quantidade_produto >= 0:
                 produtos_quantidade_teste = produtos_quantidade.copy()
                 produtos_quantidade_teste[preco_compra[lote_desejado-1][0]] = quantidade_produto
-                carga_atual_teste = produtos_quantidade["comida"]+ produtos_quantidade["minérios"]+produtos_quantidade['têxteis']+produtos_quantidade['artigos médicos']+produtos_quantidade['armas']+produtos_quantidade['computadores']+produtos_quantidade['robôs']+produtos_quantidade['DNA animal modificado']
+                carga_atual_teste = produtos_quantidade_teste["comida"]+ produtos_quantidade_teste["minérios"]+produtos_quantidade_teste['têxteis']+produtos_quantidade_teste['artigos médicos']+produtos_quantidade_teste['armas']+produtos_quantidade_teste['computadores']+produtos_quantidade_teste['robôs']+produtos_quantidade_teste['DNA animal modificado']
                 valor_creditos = quantidade_produto*preco_compra[lote_desejado-1][1]
                 print(f'\033[0;1;43mValor total: {valor_creditos}\033[m')
                 #
@@ -558,7 +568,7 @@ def comercio(ind_p):
         os.system('cls')
         for pos0, v in enumerate(preco_compra):
             print(
-                f'\033[0;1;45mLote:{pos0 + 1};Produto:{v[0]};Disponível:{v[2]};Preço compra:{v[1]};Preço venda:{v[3]}\033[m')
+                f'\033[0;1;45mLote:{pos0 + 1};Produto:{v[0]};Disponível:{v[2]};\033[0;1;42mPreço compra:{v[1]};\033[0;1;43mPreço venda:{v[3]}\033[m')
     #
     # venda de produtos
     while True:
@@ -572,6 +582,10 @@ def comercio(ind_p):
                 preco_compra[lote_desejado-1][2]+= quantidade_produto
         else:
             break
+        os.system('cls')
+        for pos0, v in enumerate(preco_compra):
+            print(
+                f'\033[0;1;45mLote:{pos0 + 1};Produto:{v[0]};Disponível:{v[2]};\033[0;1;42mPreço compra:{v[1]};\033[0;1;43mPreço venda:{v[3]}\033[m')
     instancia_planeta = random.Random()
     roubo = instancia_planeta.choice([0, 0, 0, 1])
     if roubo == 1:
@@ -594,6 +608,9 @@ def comercio(ind_p):
             creditos -= quantidade
     #
     time.sleep(6.0)
+    carga_atual = produtos_quantidade["comida"] + produtos_quantidade["minérios"] + produtos_quantidade['têxteis'] + \
+                  produtos_quantidade['artigos médicos'] + produtos_quantidade['armas'] + produtos_quantidade[
+                      'computadores'] + produtos_quantidade['robôs'] + produtos_quantidade['DNA animal modificado']
     os.system('cls')
     interface_terminal_nave()
 # temporizador
@@ -773,15 +790,15 @@ _| _| \ \
                 os.system('cls')
                 momento_rotacao = 1
 # função para mineração
-def mineracao(ind_asteroides):
+def mineracao(ind_asteroides,tipo_astro_minerado):
     global combustivel,RaioAtr,camera_posicao,mov,carga_atual,carga_maxima
     massa_asteroide = 3. * (4.1887902047 * (RaioAtr[ind_asteroides]) ** 3)
-    print(f'\033[0;1;42mNome do asteroide:{nomeAtr[ind_asteroides]}\033[m')
-    print(f'\033[0;1;45mRaio do asteroide: {RaioAtr[ind_asteroides]:.1f}\033[m')
-    print(f'\033[0;1;44mMassa do asteroide: {massa_asteroide}\033[m')
-    print(f'\033[0;1;43mTipo do material do asteroide: {materialAtr[ind_asteroides]}\033[m')
+    print(f'\033[0;1;42mNome do {tipo_astro_minerado}:{nomeAtr[ind_asteroides]}\033[m')
+    print(f'\033[0;1;45mRaio do  {tipo_astro_minerado}: {RaioAtr[ind_asteroides]:.1f}\033[m')
+    print(f'\033[0;1;44mMassa do  {tipo_astro_minerado}: {massa_asteroide}\033[m')
+    print(f'\033[0;1;43mTipo do material do  {tipo_astro_minerado}: {materialAtr[ind_asteroides]}\033[m')
     # MINERAÇÃO
-    confirma_extracao = str(input('Deseja extrair minérios do asteroide(S/N): ')).upper()
+    confirma_extracao = str(input(f'Deseja extrair minérios do  {tipo_astro_minerado}(S/N): ')).upper()
     if confirma_extracao == 'S':
         quantidade = int(input('Deseja extrair quanto: '))
         if carga_atual+quantidade <= carga_maxima:
@@ -828,7 +845,7 @@ def colisao_asteroides():
             if velocidade_nave > 10.0:
                 colisao = False
             elif velocidade_nave <= 10.0:
-                mineracao(pos0)
+                mineracao(pos0,'asteroide')
             break
     return colisao
 # função para colisão
@@ -840,23 +857,27 @@ def colisao(pos_player, pos_astro, raio):
     return retr
 
 
-# colisão para planetas
+# colisão para vários astros
 def colisaoM(pos_player, pos_atros, raios,comercio_ativ=False):
     global velocidade_nave,mov,camera_posicao
     pros = True
 
     for pos0, c in enumerate(pos_atros):
         pros = colisao(pos_player, c, raios[pos0])
-        if pros == False and velocidade_nave > 10.0:
-            break
-        elif pros == False and velocidade_nave <= 10.0 and comercio_ativ == True:
-            # retira a nave de perto
-            vetor_saida = lvn.divide_vetores(lvn.subtrai_vetores(c,pos_player),[2,2,2])
-            camera_posicao = lvn.subtrai_vetores(pos_player,vetor_saida)
-            #
-            comercio(pos0)
-            mov = False
-            pros=True
+        if comercio_ativ == True:
+            if pros == False and velocidade_nave > 10.0:
+                break
+            elif pros == False and velocidade_nave <= 10.0:
+                # retira a nave de perto
+                vetor_saida = lvn.divide_vetores(lvn.subtrai_vetores(c,pos_player),[2,2,2])
+                camera_posicao = lvn.subtrai_vetores(pos_player,vetor_saida)
+                #
+                comercio(pos0)
+                mov = False
+                pros=True
+        else:
+            if pros == False:
+                break
     return pros
 
 
@@ -1180,7 +1201,7 @@ def init(vertices,faces):
     void main(){
         // comandos e declarações da função inicial
         if (tipo_astro.x == 7) {
-            cor_fragmento = vec4(fragmento_cor,.2);
+            cor_fragmento = vec4(fragmento_cor,.15);
         }
         if (tipo_astro.x == 6) {
         // CÁLCULOS DE ILUMINAÇÃO
@@ -1191,7 +1212,7 @@ def init(vertices,faces):
             float diff = max(dot(normal, direcao_luz), 0.0);
             vec3 difusa = diff * vec3(1.0f, 1.0f, 1.0f);
         
-            cor_fragmento = vec4((fragmento_cor*difusa*1.5)/2,1.);
+            cor_fragmento = vec4((fragmento_cor*difusa*1.5)/3,1.);
         }
         if (tipo_astro.x == 5) {
             // CÁLCULOS DE ILUMINAÇÃO
@@ -1515,7 +1536,7 @@ def main():
         gravidade(posE, raiosE)
         gravidade(posSN,raiosSN)
         # trata a carga
-        carga_atual = produtos_quantidade["comida"] + produtos_quantidade["minérios"]
+        carga_atual = produtos_quantidade["comida"]+ produtos_quantidade["minérios"]+produtos_quantidade['têxteis']+produtos_quantidade['artigos médicos']+produtos_quantidade['armas']+produtos_quantidade['computadores']+produtos_quantidade['robôs']+produtos_quantidade['DNA animal modificado']
         # colisões
         if colisaoM(camera_posicao, posP, raiosP,True) == False:
             jogo_ativo = False
