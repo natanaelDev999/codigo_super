@@ -83,9 +83,9 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP,
                     y_m = instancia_principal.random()/2
                     z_m = instancia_principal.random()/2
                 elif tipo[0] == 6:
-                    x_m = instancia_principal.randint(1000,1500)
-                    y_m = instancia_principal.randint(1000,1500)
-                    z_m = instancia_principal.randint(1000,1500)
+                    x_m = instancia_principal.randint(75000,95000)
+                    y_m = instancia_principal.randint(75000,95000)
+                    z_m = instancia_principal.randint(75000,95000)
                 elif tipo[0] == 7:
                     x_m = instancia_principal.random() / 2
                     y_m = instancia_principal.random() / 2
@@ -104,25 +104,19 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP,
                 normal = lvn.multiplica_vetores([x2, y2, z2], [tamanhoInv, tamanhoInv, tamanhoInv])
                 if tipo[0] == 1:
                     if (x2 ** 2) + (y2 ** 2) + (z2 ** 2) > raio ** 2:
-                        if i != 30:
-                            vertices.append([x2, y2, z2,
-                                                cor[0] + (x_m / 2) * .75,
-                                                cor[1] + (y_m / 2) * .75,
-                                                 cor[2] + (z_m / 2) * .75,
-                                                 normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
-                                                 pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
-                        else:
-                            vertices.append(vertices[inicio+1])
+                        vertices.append([x2, y2, z2,
+                                         cor[0] + (x_m / 2) * .75,
+                                         cor[1] + (y_m / 2) * .75,
+                                         cor[2] + (z_m / 2) * .75,
+                                         normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
+                                         pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
                     else:
-                        if i != 30:
-                            vertices.append([x2, y2, z2,
-                                                 cor[0] + x_m * .75,
-                                                 cor[1] + y_m * 2.75,
-                                                 cor[2] + z_m * 1.75,
-                                                 normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
-                                                 pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
-                        else:
-                            vertices.append(vertices[inicio+1])
+                        vertices.append([x2, y2, z2,
+                                         cor[0] + x_m * .75,
+                                         cor[1] + y_m * 2.75,
+                                         cor[2] + z_m * 1.75,
+                                         normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
+                                         pos[0] - x_m, pos[1] - y_m, pos[2] - z_m, tipo[0], tipo[1], tipo[2]])
                 #
                 elif tipo[0] == 6:
                     vertices.append([x2 + x_m, y2 + y_m, z2 + z_m,
@@ -130,7 +124,7 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP,
                                          cor[1],
                                          cor[2],
                                          normal[0] + x_m, normal[1] + y_m, normal[2] + z_m,
-                                         pos[0] - x_m * 2, pos[1] - y_m * 2, pos[2] - z_m * 2, tipo[0], tipo[1],
+                                         pos[0], pos[1], pos[2], tipo[0], tipo[1],
                                          tipo[2]])
                 elif tipo[0] == 7:
                     vertices.append([x2 + x_m, y2 + y_m, z2 + z_m,
@@ -261,15 +255,15 @@ def gera_dados_poeira_cosmica(pos_estrela,inicio):
     global posNuvemPoeira,raiosNuvemPoeira,corNuvemPoeira
     instancia_nuvems = random.Random()
     # informações das nuvens
-    for v in range(instancia_nuvems.randint(10,20)):
+    for v in range(instancia_nuvems.randint(20,30)):
         quantidade_nuvens = instancia_nuvems.randint(200,600)
         pos_nuvem = lvn.soma_vetores(
-            [instancia_nuvems.randint(-100975, 100975), instancia_nuvems.randint(-100975, 100975),
-             instancia_nuvems.randint(-100975, 100975)], pos_estrela)
+            [instancia_nuvems.randint(-250975, 250975), instancia_nuvems.randint(-250975, 250975),
+             instancia_nuvems.randint(-250975, 250975)], pos_estrela)
         for c in range(quantidade_nuvens):
-            posNuvemPoeira.append(lvn.soma_vetores(pos_nuvem,[instancia_nuvems.randint(-20000,20000)+c+instancia_nuvems.choice([50,25,75,75,75]),
-                                                              instancia_nuvems.randint(-20000,20000)+c*instancia_nuvems.choice([50,25,25,25,75]),
-                                                              instancia_nuvems.randint(-20000,20000)+c*50]))
+            posNuvemPoeira.append(lvn.soma_vetores(pos_nuvem,[instancia_nuvems.randint(-30000,30000)+c+instancia_nuvems.choice([50,25,75,75,75]),
+                                                              instancia_nuvems.randint(-30000,30000)+c*instancia_nuvems.choice([50,25,25,25,75]),
+                                                              instancia_nuvems.randint(-30000,30000)+c*50]))
             raiosNuvemPoeira.append(random.randint(200,700))
             corNuvemPoeira.append([random.uniform(0.4,0.7),random.uniform(0.4,0.7),random.uniform(0.4,0.7)])
     dados_nuvem = cria_esfera(raiosNuvemPoeira,posNuvemPoeira,len(posNuvemPoeira),[],corNuvemPoeira,[],inicio,[7,7,7],[],False)
@@ -393,12 +387,12 @@ mapa_clusteriana = [[1,1,0,1,0,0,0,1,0,0],
                     [1,0,0,0,0,0,0,0,0,1]]
 #Visualização da região Clusteriana da galáxia de Sextariam
 def visualiza_clusteriana():
-    global mapa_clusteriana,quadrante_atual,medida_chunk,camera_posicao,combustivel,quadrante_atual
+    global mapa_clusteriana,quadrante_atual,medida_chunk,camera_posicao,combustivel,instancia_principal
     os.system('cls')
     print('\033[0;1;45m Galáxia de Sextariam\033[m')
     print('\033[0;1;43m  Região de Clusteriana\033[m')
     print(27*'-')
-    print('\033[0;1;42m 1 2 3 4 5 6 7 8 9 10\033[m')
+    print('\033[0;1;42m1 2 3 4 5 6 7 8 9 10\033[m')
     for pos0,c in enumerate(mapa_clusteriana):
         for v in c:
             if v == 0:
@@ -417,11 +411,17 @@ def visualiza_clusteriana():
             if round(distancia_sistema*10,2) <= combustivel and y_sistema != quadrante_atual[2] and x_sistema != quadrante_atual[0]:
                 confirma_teleporte = str(input('Combustível suficiente;Deseja fazer o teletransporte?[S/N]: ')).upper()
                 if confirma_teleporte == 'S':
-                    mov_y = y_sistema*medida_chunk
-                    mov_x = x_sistema*medida_chunk
-                    camera_posicao[0] = mov_x
-                    camera_posicao[2] = mov_y+175_000
-                    combustivel -= round(distancia_sistema*10,2)
+                    interceptacao = instancia_principal.choice([0,0,1,1])
+                    if interceptacao == 0:
+                        mov_y = y_sistema*medida_chunk
+                        mov_x = x_sistema*medida_chunk
+                        camera_posicao[0] = mov_x
+                        camera_posicao[2] = mov_y+175_000
+                        combustivel -= round(distancia_sistema*10,2)
+                    else:
+                        print('\033[0;1;41mViagem interceptada\033[m')
+                        frases_causas = ['O governo não autorizou a viagem','Houve risco de encontro com piratas','Foi interceptado por alguma causa indefinida']
+                        print(f'\033[0;1;41mCausa: {instancia_principal.choice(frases_causas)}\033[m')
             else:
                 print('\033[0;1;41mCombustível insuficiente!\033[m')
         else:
@@ -429,7 +429,7 @@ def visualiza_clusteriana():
     else:
         print('\033[0;1;41mCoordenadas invalidas!\033[m')
 #
-constante_grav = 0.000000674
+constante_grav = 0.0000674
 def cria_sistema(pos,instancia_global):
     # nebulosa informações
     massa = instancia_global.randint(10**65,10**95)
@@ -459,7 +459,7 @@ def cria_sistema(pos,instancia_global):
     for c in range(quantidade_planetas):
         # dados do planeta
         pos_p = [pos[0]+instancia_global.randint(-200975,200975)+((c+raio_e)*5),pos[1]+instancia_global.randint(-200975,200975)+((c+raio_e)*5),pos[2]+instancia_global.randint(-200975,200975)+((c+raio_e)*5)]
-        raio_p = instancia_global.uniform(5555.9,5985.8)
+        raio_p = instancia_global.uniform(5555.9,6485.8)
         massa_p = 3. * (4.1887902047 * (raio_p) ** 3)
         cor_p = [instancia_global.uniform(0.0,1.0),instancia_global.uniform(0.0,1.0),instancia_global.uniform(0.0,1.0)]
         # anéis
@@ -529,9 +529,9 @@ def comercio(ind_p):
     print('\033[0;1;45mAcoplação ao hangar feita com sucesso\033[m')
     abastece = str(input('\033[0;1;43mDeseja abastecer seu combustível?(s/n): \033[m')).upper()
     if abastece == 'S':
-        if creditos >= 5:
+        if creditos >=  int((combustivel_maximo-combustivel)/2):
+            creditos -= int((combustivel_maximo-combustivel)/2)
             combustivel = combustivel_maximo
-            creditos -= 5
     massa_planeta = 3. * (4.1887902047 * (raiosP[ind_p]) ** 3)
     print(f'\033[0;1;44mMassa do planeta: {massa_planeta}\033[m')
     print(f'\033[0;1;45mRaio do planeta: {raiosP[ind_p]:.1f}\033[m')
@@ -825,7 +825,7 @@ def gravidade(pos, raio):
         massa_planeta = 3. * (4.1887902047 * (r) ** 3)
         # G*g¹*g²/r^2
         camera_correta = lvn.multiplica_vetores(camera_posicao, [-1, -1, -1])
-        dist = math.sqrt((camera_correta[0]- pos[pos0][0])**2+(camera_correta[1]- pos[pos0][1])**2+(camera_correta[2]- pos[pos0][2])**2) ** 2
+        dist = math.sqrt((pos[pos0][0]-camera_correta[0])**2+( pos[pos0][1]-camera_correta[1])**2+(pos[pos0][2]-camera_correta[2])**2) ** 2
         forca_dir = lvn.normaliza_vetor(lvn.subtrai_vetores(pos[pos0], camera_posicao))
         forca_modulo = constante_grav * peso_nave * massa_planeta / dist
         forca = pyrr.Vector3(lvn.multiplica_vetores(forca_dir, [forca_modulo, forca_modulo, forca_modulo]))
@@ -871,7 +871,7 @@ def colisaoM(pos_player, pos_atros, raios,comercio_ativ=False):
                 # retira a nave de perto
                 vetor_saida = lvn.divide_vetores(lvn.subtrai_vetores(c,pos_player),[2,2,2])
                 camera_posicao = lvn.subtrai_vetores(pos_player,vetor_saida)
-                #
+                # comércio
                 comercio(pos0)
                 mov = False
                 pros=True
@@ -1201,7 +1201,7 @@ def init(vertices,faces):
     void main(){
         // comandos e declarações da função inicial
         if (tipo_astro.x == 7) {
-            cor_fragmento = vec4(fragmento_cor,.15);
+            cor_fragmento = vec4(fragmento_cor,.20);
         }
         if (tipo_astro.x == 6) {
         // CÁLCULOS DE ILUMINAÇÃO
@@ -1568,7 +1568,7 @@ def main():
             else:
                 camera_posicao -= (velocidade_nave / 6) * camera_frente
                 if velocidade_nave != 0:
-                    combustivel = max(combustivel - 0.00005, 0)
+                    combustivel = max(combustivel - 0.00005,0)
         # if colisaoM([camera_posicao.x, camera_posicao.y, camera_posicao.z],posSN,raiosSN,[1.,1.,1]) == False:
         #     break
         # configurações
