@@ -52,8 +52,8 @@ def cria_esfera(raioA, posA, cont, raioCorP, corP,
         coluna = 8
         linha = 8
         if tipo[0] == 7:
-            coluna = 5
-            linha = 5
+            coluna = 4
+            linha = 4
     # esfera
     for c in range(cont):
         pos = posA[c]
@@ -256,15 +256,15 @@ def gera_dados_poeira_cosmica(pos_estrela,inicio):
     instancia_nuvems = random.Random()
     # informações das nuvens
     for v in range(instancia_nuvems.randint(20,30)):
-        quantidade_nuvens = instancia_nuvems.randint(600,1000)
+        quantidade_nuvens = instancia_nuvems.randint(2500,3500)
         pos_nuvem = lvn.soma_vetores(
-            [instancia_nuvems.randint(-800975, 800975)+500, instancia_nuvems.randint(-800975, 800975)+500,
-             instancia_nuvems.randint(-800975, 800975)+500], pos_estrela)
+            [instancia_nuvems.randint(-650975, 650975)+500, instancia_nuvems.randint(-650975, 650975)+500,
+             instancia_nuvems.randint(-650975, 650975)+500], pos_estrela)
         for c in range(quantidade_nuvens):
             instancia_particula = random.Random()
             posNuvemPoeira.append(lvn.soma_vetores(pos_nuvem,[instancia_particula.randint(-54900,55130)+c+instancia_particula.choice([50,25,75,75,75])*instancia_particula.randint(2,8),
-                                                              instancia_particula.randint(-58270,59250)+c*instancia_particula.choice([50,25,25,25,75])*instancia_particula.randint(2,8),
-                                                              instancia_particula.randint(-51940,53120)+c*50*instancia_particula.randint(2,8)]))
+                                                              instancia_particula.randint(-54900,55130)+c*instancia_particula.choice([50,25,25,25,75])*instancia_particula.randint(2,8),
+                                                              instancia_particula.randint(-54900,55130)+c*50*instancia_particula.randint(2,8)]))
             raiosNuvemPoeira.append(random.randint(200,700))
             corNuvemPoeira.append([random.uniform(0.6,0.9),random.uniform(0.4,0.7),random.uniform(0.6,0.9)])
     dados_nuvem = cria_esfera(raiosNuvemPoeira,posNuvemPoeira,len(posNuvemPoeira),[],corNuvemPoeira,[],inicio,[7,7,7],[],False)
@@ -320,10 +320,12 @@ vao_id = 0
 shader_program_id = 0
 camera_visao = None
 campo_visao = 50
+quadro = 0
 # endereço de informs
 id_uniform_projecao = 0
 id_uniform_cor_luz = 0
 id_uniform_pos_luz = 0
+id_uniform_quadro = 0
 # ângulo para rotação
 angulo_y = 0
 angulo_x = 0
@@ -388,7 +390,7 @@ mapa_clusteriana = [[1,1,0,1,0,0,0,1,0,0],
                     [1,0,0,0,0,0,0,0,0,1]]
 #Visualização da região Clusteriana da galáxia de Sextariam
 def visualiza_clusteriana():
-    global mapa_clusteriana,quadrante_atual,medida_chunk,camera_posicao,combustivel,instancia_principal
+    global mapa_clusteriana,quadrante_atual,medida_chunk,camera_posicao,combustivel,instancia_principal,quadro
     os.system('cls')
     print('\033[0;1;45m Galáxia de Sextariam\033[m')
     print('\033[0;1;43m  Região de Clusteriana\033[m')
@@ -414,6 +416,7 @@ def visualiza_clusteriana():
                 if confirma_teleporte == 'S':
                     interceptacao = instancia_principal.choice([0,0,1,1])
                     if interceptacao == 0:
+                        quadro = 0
                         mov_y = y_sistema*medida_chunk
                         mov_x = x_sistema*medida_chunk
                         camera_posicao[0] = mov_x
@@ -1072,7 +1075,7 @@ def interface_terminal_produtos():
         print(f'\033[35;1;43m  {produto[0]} {produto[1]}t  \033[m')
 # função inicial
 def init(vertices,faces):
-    global vao_id, shader_program_id,id_uniform_projecao, camera_visao, id_uniform_cor_luz, id_uniform_pos_luz
+    global vao_id, shader_program_id,id_uniform_projecao, camera_visao, id_uniform_cor_luz, id_uniform_pos_luz,id_uniform_quadro
     glClearColor(0,0,0.2,0)
 
     # ativa back face culling e z-buffer
@@ -1267,6 +1270,8 @@ def init(vertices,faces):
     uniform vec3 cor_luz;
     // posição da luz
     uniform vec3 pos_luz;
+    // quadro
+    uniform int quadro;
     out vec3 v_cor_luz;
     // normal do vértice
     out vec3 fragmento_normal;
@@ -1280,7 +1285,12 @@ def init(vertices,faces):
     void main(){
         // comandos e declarações da função inicial
         // informa posição do vértice
-        gl_Position = matriz*vec4((atributo_pos+atributo_trans),1.0);
+        if (astro_tipo.x == 7) {
+            vec3 atributo_trans2 = (atributo_trans+vec3(2,0.,0.)*quadro);
+            gl_Position = matriz*vec4((atributo_pos+atributo_trans2),1.0);
+        }else {
+            gl_Position = matriz*vec4((atributo_pos+atributo_trans),1.0);
+        }
         // inseri valor ao vetor de saída para cor
         fragmento_cor = vec3(atributo_cor);
         // inseri valor ao vetor de saída para a cor da luz
@@ -1332,13 +1342,14 @@ def init(vertices,faces):
     id_uniform_projecao = glGetUniformLocation(shader_program_id, 'matriz')
     id_uniform_cor_luz = glGetUniformLocation(shader_program_id, 'cor_luz')
     id_uniform_pos_luz = glGetUniformLocation(shader_program_id, 'pos_luz')
+    id_uniform_quadro = glGetUniformLocation(shader_program_id, 'quadro')
     # trata matrix de visão
     camera_visao = pyrr.matrix44.create_from_translation(pyrr.Vector3([0.0, 0.0, -3.0]))
 
 
 # função para desenho
 def render(pos_luz,quantidade_faces,quantidade_vertices):
-    global vao_id, shader_program_id, camera_visao, id_uniform_cor_luz, angulo_y, angulo_x, camera_posicao, camera_frente, camera_cima,angulo_z,campo_visao,quadro_atual
+    global vao_id, shader_program_id, camera_visao, id_uniform_cor_luz, angulo_y, angulo_x, camera_posicao,camera_cima,angulo_z,campo_visao,quadro
     # limpa a tela utilizando junto, o z-buffer
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
 
@@ -1384,6 +1395,7 @@ def render(pos_luz,quantidade_faces,quantidade_vertices):
                        )
     glUniform3f(id_uniform_cor_luz, 1.0, 1.0, 1.0)
     glUniform3f(id_uniform_pos_luz, pos_luz[0], pos_luz[1], pos_luz[2])
+    glUniform1i(id_uniform_quadro, quadro)
 
     # desenho indexado
     glDrawElements(GL_TRIANGLES,  # modo de desenho
@@ -1496,7 +1508,7 @@ def desenha_visualizador():
 def main():
     global mov, camera_posicao,propulsor,combustivel,quadrante_atual,medida_chunk,vertices, faces, quantidade_vertices, quantidade_faces, posP, raiosP, posE, raiosE \
         , posSN, raiosSN,nomeP,carga_atual, nome_sistema_planetario,nomeE,especieP,populacaoP,instancia_principal,raiosAt,colisao_atmosfera,posAtr,RaioAtr,nomeAtr,materialAtr\
-        ,posNuvemPoeira,raiosNuvemPoeira,corNuvemPoeira,jogo_ativo,quadro_atual
+        ,posNuvemPoeira,raiosNuvemPoeira,corNuvemPoeira,jogo_ativo,quadro
 
     # atributos
     # pos,cor,normal,translação(vetor),tipo do vértice
@@ -1523,6 +1535,7 @@ def main():
     # música
     toca_musica_fundo()
     while not glfw.window_should_close(window):
+        quadro += 1
         # renderiza
         render(pos_estrela,quantidade_faces,quantidade_vertices)
         gravidade(posP, raiosP)
